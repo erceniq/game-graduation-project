@@ -23,6 +23,7 @@ public class PlayerInputHandler : MonoBehaviour
     public bool pressed1;
     public bool pressed2;
     public bool pressed3;
+    public bool pressed4;
     private void Awake()
     {
         if (controls == null)
@@ -60,6 +61,8 @@ public class PlayerInputHandler : MonoBehaviour
         controls.Guns._2.canceled += On2Canceled;
         controls.Guns._3.performed += On3Performed;
         controls.Guns._3.canceled += On3Canceled;
+        controls.Guns._4.performed += On4Performed;
+        controls.Guns._4.canceled += On4Canceled;
     }
     
 
@@ -90,7 +93,8 @@ public class PlayerInputHandler : MonoBehaviour
         controls.Guns._2.canceled -= On2Canceled;
         controls.Guns._3.performed -= On3Performed;
         controls.Guns._3.canceled -= On3Canceled;
-
+        controls.Guns._4.performed -= On4Performed;
+        controls.Guns._4.canceled -= On4Canceled;
         controls.Guns.Disable();
     }
 
@@ -151,7 +155,15 @@ public class PlayerInputHandler : MonoBehaviour
 
 
     //demo
+    private void On4Canceled(InputAction.CallbackContext context)
+    {
+        pressed4 = false;
+    }
 
+    private void On4Performed(InputAction.CallbackContext context)
+    {
+        pressed4 = true;
+    }
     private void On3Canceled(InputAction.CallbackContext context)
     {
         pressed3 = false;

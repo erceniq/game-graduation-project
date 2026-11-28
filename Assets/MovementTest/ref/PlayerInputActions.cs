@@ -275,6 +275,16 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""4"",
+                    ""type"": ""Button"",
+                    ""id"": ""08668ba2-438f-48be-bd71-6d011a7f40ab"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -321,6 +331,17 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
                     ""action"": ""3"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b86ca509-d2a1-4f26-b850-5f7d55ffadb1"",
+                    ""path"": ""<Keyboard>/4"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""4"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -341,6 +362,7 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
         m_Guns__1 = m_Guns.FindAction("1", throwIfNotFound: true);
         m_Guns__2 = m_Guns.FindAction("2", throwIfNotFound: true);
         m_Guns__3 = m_Guns.FindAction("3", throwIfNotFound: true);
+        m_Guns__4 = m_Guns.FindAction("4", throwIfNotFound: true);
     }
 
     ~@PlayerInputActions()
@@ -641,6 +663,7 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Guns__1;
     private readonly InputAction m_Guns__2;
     private readonly InputAction m_Guns__3;
+    private readonly InputAction m_Guns__4;
     /// <summary>
     /// Provides access to input actions defined in input action map "Guns".
     /// </summary>
@@ -668,6 +691,10 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Guns/_3".
         /// </summary>
         public InputAction @_3 => m_Wrapper.m_Guns__3;
+        /// <summary>
+        /// Provides access to the underlying input action "Guns/_4".
+        /// </summary>
+        public InputAction @_4 => m_Wrapper.m_Guns__4;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -706,6 +733,9 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
             @_3.started += instance.On_3;
             @_3.performed += instance.On_3;
             @_3.canceled += instance.On_3;
+            @_4.started += instance.On_4;
+            @_4.performed += instance.On_4;
+            @_4.canceled += instance.On_4;
         }
 
         /// <summary>
@@ -729,6 +759,9 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
             @_3.started -= instance.On_3;
             @_3.performed -= instance.On_3;
             @_3.canceled -= instance.On_3;
+            @_4.started -= instance.On_4;
+            @_4.performed -= instance.On_4;
+            @_4.canceled -= instance.On_4;
         }
 
         /// <summary>
@@ -841,5 +874,12 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void On_3(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "4" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void On_4(InputAction.CallbackContext context);
     }
 }

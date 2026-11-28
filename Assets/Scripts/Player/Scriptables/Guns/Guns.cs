@@ -3,6 +3,7 @@ public enum GunType
 {
     Automatic,
     Shotgun,
+    Plasma,
 }
 [CreateAssetMenu(fileName = "Guns", menuName = "Scriptable Objects/Guns")]
 
@@ -19,6 +20,8 @@ public class Guns : ScriptableObject
     public float gunDamage;
     public float gunSpread;
 
+    public float gunMovementPenalty=1f;
+    public float gunMovementPenaltyTimer;
 
     public ParticleSystem gunParticle;
     public AudioClip gunSound;

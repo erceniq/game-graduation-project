@@ -1,5 +1,6 @@
 using Unity.Cinemachine;
 using Unity.VisualScripting;
+using UnityEditor.Animations;
 using UnityEngine;
 
 public enum MovementState
@@ -12,11 +13,14 @@ public enum MovementState
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Essentials")]
+    public Guns guns;
+    PlayerGun playerGun;
     PlayerInputHandler inputHandler;
     CharacterController controller;
     public MovementState currentState = MovementState.Grounded;
-
-
+    Animator playerAnimator;
+    AnimatorStateInfo currentAnimation;
+    
     [Header("Camera")]
     public CinemachineCamera playerCamera;
 
@@ -70,6 +74,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void Start()
     {
+        playerAnimator =GetComponentInChildren<Animator>();    
+        playerGun=GetComponentInChildren<PlayerGun>();
         inputHandler = GetComponent<PlayerInputHandler>();
         controller = GetComponent<CharacterController>();
     }
@@ -86,6 +92,10 @@ public class PlayerMovement : MonoBehaviour
         Timers();
         StateHandler();
 
+    }
+    private void Update()
+    {
+        if (playerAnimator != null) currentAnimation = playerAnimator.GetCurrentAnimatorStateInfo(0);
     }
 
     public bool CanDoubleJump()
@@ -139,9 +149,9 @@ public class PlayerMovement : MonoBehaviour
 
                 if (jumpTimerGoing && !inputHandler.jumpHeld && jumpPower < 0.001f)
                 {
-                    
 
 
+                    playerAnimator.CrossFade("Jump", 0, 0);
                     inputHandler.ConsumeJumpPress();
                     jumpRemaining = 1;
                     playerVerticalVelocity = 0.20f * jumpPowerModifier*jumpMultiplier;
@@ -153,7 +163,7 @@ public class PlayerMovement : MonoBehaviour
                 }
                 else if ((releasedEarly || reachedMaxCharge) && jumpTimerGoing)
                 {
-
+                    playerAnimator.CrossFade("Jump", 0, 0);
                     jumpBufferTimer = 0f;
                     jumpTimerGoing = false;
                     inputHandler.ConsumeJumpPress();
@@ -164,6 +174,7 @@ public class PlayerMovement : MonoBehaviour
                     break;
                 }
 
+                
 
                 HorizontalMovement();
                 VerticalMovement();
@@ -176,6 +187,11 @@ public class PlayerMovement : MonoBehaviour
                     currentState = MovementState.Airborne;
                 }
 
+
+                float inputMagnitude = Mathf.Abs(inputHandler.moveInput.x);
+                if (inputMagnitude > 0.05f && !currentAnimation.IsName("Sprint") && isSprinting) { playerAnimator.CrossFade("Sprint", 0, 0); }
+                if (inputMagnitude > 0.05f && !currentAnimation.IsName("Run")&&!isSprinting) { playerAnimator.CrossFade("Run", 0, 0); }
+                if (inputMagnitude < 0.05f && !currentAnimation.IsName("Idle")) { playerAnimator.CrossFade("Idle", 0f, 0); }
                 break;
 
             case MovementState.Airborne:
@@ -184,6 +200,7 @@ public class PlayerMovement : MonoBehaviour
 
                 if(coyoteTimer>=0.03f && jumpTimerGoing)
                 {
+                    playerAnimator.CrossFade("Jump", 0, 0);
                     inputHandler.ConsumeJumpPress();
                     jumpBufferTimer = 0f;
                     jumpTimerGoing = false;
@@ -194,7 +211,7 @@ public class PlayerMovement : MonoBehaviour
                 }
                 else if (jumpRemaining > 0 && jumpTimerGoing && (jumpRemaining == 1 ? CanDoubleJump() : true))
                 {
-
+                    playerAnimator.CrossFade("Jump", 0, 0);
                     inputHandler.ConsumeJumpPress();
                     jumpBufferTimer = 0f;
                     jumpTimerGoing = false;
@@ -218,8 +235,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void HorizontalMovement()
     {
-        isSprinting = inputHandler.sprintHeld && inputHandler.moveInput.magnitude > 0.1f && CanSprint();
-
+        isSprinting = inputHandler.sprintHeld && inputHandler.moveInput.magnitude > 0.05f && CanSprint();
+        
 
         float horizontalInput = inputHandler.moveInput.x;
         float inputMagnitude = Mathf.Abs(horizontalInput);
@@ -238,8 +255,11 @@ public class PlayerMovement : MonoBehaviour
 
         if (inputMagnitude > 0.05f)
         {
-            float speed = isSprinting ? speedMultiplier*currentMaxSpeed * sprintSpeedMultiplier : speedMultiplier*currentMaxSpeed;
-            targetVelocity = Vector3.right * Mathf.Sign(horizontalInput) * speed;
+            
+            guns = playerGun.guns;
+            float speed = playerGun.isSlowed ? currentMaxSpeed-guns.gunMovementPenalty :currentMaxSpeed;
+            float finalSpeed = isSprinting ? speedMultiplier*(speed) * sprintSpeedMultiplier : speedMultiplier*(speed);
+            targetVelocity = Vector3.right * Mathf.Sign(horizontalInput) * finalSpeed;
         }
 
         movementHorizontal = Vector3.SmoothDamp(movementHorizontal, targetVelocity, ref smoothMoveVelocity, currentSmoothTime, Mathf.Infinity, Time.fixedDeltaTime);
