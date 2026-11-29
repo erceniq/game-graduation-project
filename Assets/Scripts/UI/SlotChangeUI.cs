@@ -5,6 +5,11 @@ public class SlotChangeUI : MonoBehaviour
 {
     [Header("Panels")]
     [SerializeField] private GameObject legPanel;
+    [SerializeField] private GameObject backPanel;
+
+
+
+
     [SerializeField] private GameObject legSlot;
     [SerializeField] private GameObject backSlot;
     [SerializeField] private GameObject ShoulderSlot;
