@@ -258,6 +258,35 @@
                     "isPartOfComposite": false
                 }
             ]
+        },
+        {
+            "name": "UI",
+            "id": "6e5d7df0-0ccc-4d98-9d22-da29c1d0617d",
+            "actions": [
+                {
+                    "name": "ExitUIWindow",
+                    "type": "Button",
+                    "id": "ec2f5efd-efdf-4381-a1d6-816dea227199",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "dcc3646a-0144-4fce-a7c4-2cd9d4627fde",
+                    "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ExitUIWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
         }
     ],
     "controlSchemes": []

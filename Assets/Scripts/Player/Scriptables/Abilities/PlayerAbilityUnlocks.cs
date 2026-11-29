@@ -7,11 +7,12 @@ public class PlayerAbilityUnlocks : ScriptableObject
     public string description;
     public float energyCost ;
     public Sprite abilityIcon;
+    public int abilityId;
 
 
-    public AbilityId abilityId;
-    public AbilitySlot abilitySlot;
+
 
     [Header("Status")]
+    public bool isEquipped = false;
     public bool isUnlocked = false;
 }

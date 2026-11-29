@@ -6,7 +6,6 @@ public class PlayerInteraction : MonoBehaviour
     [Header("Essentials")]
     PlayerInputHandler inputHandler;
     CharacterController controller;
-
     [Header("OverlapSphere")]
     public float sphereRadius = 1f;
     public LayerMask interactableMask;

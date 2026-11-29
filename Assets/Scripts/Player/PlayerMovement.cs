@@ -13,14 +13,25 @@ public enum MovementState
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Essentials")]
-    public Guns guns;
-    PlayerGun playerGun;
+    
     PlayerInputHandler inputHandler;
     CharacterController controller;
     public MovementState currentState = MovementState.Grounded;
+
+
+    [Header("Upgrades")]
+    PlayerUpgrades playerUpgrades;
+
+    [Header("Gun")]
+    public Guns guns;
+    PlayerGun playerGun;
+
+
+
+    [Header("Animation")]
     Animator playerAnimator;
     AnimatorStateInfo currentAnimation;
-    
+
     [Header("Camera")]
     public CinemachineCamera playerCamera;
 
@@ -29,6 +40,7 @@ public class PlayerMovement : MonoBehaviour
     public LayerMask ground;
 
     [Header("Move")]
+    public bool canMove = true;
     public float moveSpeedMax = 15f;
     public float speedMultiplier = 1f;
     public float airSpeedMax = 7f;
@@ -74,6 +86,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Start()
     {
+        playerUpgrades = GetComponent<PlayerUpgrades>();
         playerAnimator =GetComponentInChildren<Animator>();    
         playerGun=GetComponentInChildren<PlayerGun>();
         inputHandler = GetComponent<PlayerInputHandler>();
@@ -100,12 +113,12 @@ public class PlayerMovement : MonoBehaviour
 
     public bool CanDoubleJump()
     {
-        return doubleJump != null && doubleJump.isUnlocked;
+        return doubleJump != null && doubleJump.isUnlocked && playerUpgrades.backUpgrade.abilityId==5;
     }
 
     public bool CanSprint()
     {
-        return sprint != null && sprint.isUnlocked;
+        return sprint != null && sprint.isUnlocked && playerUpgrades.legUpgrade.abilityId == 1 ;
     }
 
     private void Timers()
@@ -235,6 +248,9 @@ public class PlayerMovement : MonoBehaviour
 
     private void HorizontalMovement()
     {
+        
+
+        
         isSprinting = inputHandler.sprintHeld && inputHandler.moveInput.magnitude > 0.05f && CanSprint();
         
 
@@ -251,7 +267,6 @@ public class PlayerMovement : MonoBehaviour
         }
 
         Vector3 targetVelocity = Vector3.zero;
-
 
         if (inputMagnitude > 0.05f)
         {

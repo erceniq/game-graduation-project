@@ -7,6 +7,8 @@ public class PlayerInputHandler : MonoBehaviour
 {
     private PlayerInputActions controls;
     //movement
+    public bool isInputEnabled { get; private set; } = true;
+
     public Vector2 moveInput { get; private set; }
     public bool jumpPressed { get; private set; }
     public bool jumpHeld { get; private set; }
@@ -24,6 +26,10 @@ public class PlayerInputHandler : MonoBehaviour
     public bool pressed2;
     public bool pressed3;
     public bool pressed4;
+
+
+
+    public event Action OnExitUIPressed;
     private void Awake()
     {
         if (controls == null)
@@ -63,6 +69,14 @@ public class PlayerInputHandler : MonoBehaviour
         controls.Guns._3.canceled += On3Canceled;
         controls.Guns._4.performed += On4Performed;
         controls.Guns._4.canceled += On4Canceled;
+
+
+
+
+        controls.UI.Enable();
+        controls.UI.ExitUIWindow.performed += OnExitUIWindowPerformed;
+
+
     }
     
 
@@ -96,16 +110,61 @@ public class PlayerInputHandler : MonoBehaviour
         controls.Guns._4.performed -= On4Performed;
         controls.Guns._4.canceled -= On4Canceled;
         controls.Guns.Disable();
+
+
+
+
+
+
+        
+        controls.UI.ExitUIWindow.performed -= OnExitUIWindowPerformed;
+        controls.UI.Disable();
     }
 
     
     private void Update()
     {
+        if (!isInputEnabled)
+        {
+            moveInput = Vector2.zero;
+            return;
+        }
+
+
         moveInput = controls.Movement.Move.ReadValue<Vector2>();
         
     }
 
+    public void SetInputEnabled(bool enabled)
+    {
+        isInputEnabled = enabled;
 
+        if (enabled)
+        {
+            controls.Movement.Enable();
+            controls.Other.Enable();
+            controls.Guns.Enable();
+        }
+        else
+        {
+            controls.Movement.Disable();
+            controls.Other.Disable();
+            controls.Guns.Disable();
+
+
+            moveInput = Vector2.zero;
+            jumpPressed = false;
+            jumpHeld = false;
+            sprintHeld = false;
+            interacted = false;
+            gunShooting = false;
+
+            pressed1 = false;
+            pressed2 = false;
+            pressed3 = false;
+            pressed4 = false;
+        }
+    }
 
     private void OnJumpStarted(InputAction.CallbackContext context)
     {
@@ -192,6 +251,15 @@ public class PlayerInputHandler : MonoBehaviour
     private void On1Performed(InputAction.CallbackContext context)
     {
         pressed1 = true;
+    }
+
+
+
+
+
+    private void OnExitUIWindowPerformed(InputAction.CallbackContext context)
+    {
+        OnExitUIPressed?.Invoke();
     }
 
 

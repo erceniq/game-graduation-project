@@ -12,8 +12,5 @@ public class SaveData
     public float energy;
 
 
-    public List<AbilityId> unlockedAbilities = new List<AbilityId>();
-    public AbilityId equippedLeg = AbilityId.None;
-    public AbilityId equippedBack = AbilityId.None;
-    public AbilityId equippedShoulder = AbilityId.None;
+    
 }
