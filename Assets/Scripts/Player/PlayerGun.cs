@@ -36,7 +36,9 @@ public class PlayerGun : MonoBehaviour
     AudioSource audioSource;
     public TrailRenderer bulletTrailPrefab;
     public float trailSpeed = 150f;
+
     public TextMeshPro damageText;
+    public float textMultiplier=1f;
     private void Start()
     {
         audioSource = GetComponent<AudioSource>();
@@ -178,7 +180,7 @@ public class PlayerGun : MonoBehaviour
                         TextMeshPro damageTextEffect = Instantiate(damageText, hit.point + Vector3.up * 0.3f, Quaternion.identity);
                         float gunDamageFinal = Mathf.RoundToInt(guns.gunDamage - (guns.gunDamage * ((0f + hitDistance) / (guns.gunRange*2f))));
                         float fontSize = Mathf.Clamp(gunDamageFinal*3f, 4f, 20f);
-                        damageTextEffect.fontSize= fontSize ;
+                        damageTextEffect.fontSize= fontSize*textMultiplier ;
                         damageTextEffect.text = gunDamageFinal.ToString();
 
 
@@ -217,7 +219,7 @@ public class PlayerGun : MonoBehaviour
                             TextMeshPro damageTextEffect = Instantiate(damageText, hit2.point + Vector3.up * 0.3f, Quaternion.identity);
                             float gunDamageFinal = Mathf.RoundToInt(guns.gunDamage - (guns.gunDamage * ((0f + hitDistance) / guns.gunRange)));
                             float fontSize = Mathf.Clamp(gunDamageFinal * 3f, 4f, 20f);
-                            damageTextEffect.fontSize = fontSize;
+                            damageTextEffect.fontSize = fontSize*textMultiplier;
                             damageTextEffect.text = gunDamageFinal.ToString();
 
 
@@ -265,18 +267,17 @@ public class PlayerGun : MonoBehaviour
     }
     private IEnumerator SpawnTrail(TrailRenderer trail, Vector3 targetPoint)
     {
-        float distance = Vector3.Distance(trail.transform.position, targetPoint);
-        float startingDistance = distance;
-
-        while (distance > 0.01f)
+        while (Vector3.Distance(trail.transform.position, targetPoint) > 0.01f)
         {
-            trail.transform.position = Vector3.Lerp(trail.transform.position, targetPoint, 1 - (distance / startingDistance) + (Time.deltaTime * trailSpeed / startingDistance));
-            distance = Vector3.Distance(trail.transform.position, targetPoint);
+            trail.transform.position = Vector3.MoveTowards(
+                trail.transform.position,
+                targetPoint,
+                trailSpeed * Time.deltaTime
+            );
             yield return null;
         }
 
         trail.transform.position = targetPoint;
-
     }
     private void GunSwitch()
     {
