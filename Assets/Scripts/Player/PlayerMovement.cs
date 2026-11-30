@@ -7,7 +7,7 @@ public enum MovementState
 {
     Grounded,
     Airborne,
-
+    
 }
 
 public class PlayerMovement : MonoBehaviour
@@ -17,6 +17,8 @@ public class PlayerMovement : MonoBehaviour
     PlayerInputHandler inputHandler;
     CharacterController controller;
     public MovementState currentState = MovementState.Grounded;
+
+
 
 
     [Header("Upgrades")]
@@ -95,7 +97,7 @@ public class PlayerMovement : MonoBehaviour
     }
     private void FixedUpdate()
     {
-
+        if (UIManager.Instance.currentGameState == GameState.UI) return;
 
         if (inputHandler.jumpPressed)
         {
@@ -109,6 +111,7 @@ public class PlayerMovement : MonoBehaviour
     }
     private void Update()
     {
+
         if (playerAnimator != null) currentAnimation = playerAnimator.GetCurrentAnimatorStateInfo(0);
     }
 
@@ -205,8 +208,7 @@ public class PlayerMovement : MonoBehaviour
                 float inputMagnitude = Mathf.Abs(inputHandler.moveInput.x);
                 if (inputMagnitude > 0.05f && !currentAnimation.IsName("Sprint") && isSprinting) { playerAnimator.CrossFade("Sprint", 0, 0); }
                 if (inputMagnitude > 0.05f && !currentAnimation.IsName("Run")&&!isSprinting) { playerAnimator.CrossFade("Run", 0, 0); }
-                if (inputMagnitude < 0.05f && !currentAnimation.IsName("Idle") && !currentAnimation.IsName("FrontStand")) { playerAnimator.CrossFade("Idle", 0f, 0); }
-                if (sst.onsaveui && !currentAnimation.IsName("FrontStand")) { playerAnimator.CrossFade("FrontStand", 0f, 0); }
+                if (inputMagnitude < 0.05f && !currentAnimation.IsName("Idle") ) { playerAnimator.CrossFade("Idle", 0f, 0); }
                 break;
 
             case MovementState.Airborne:
@@ -318,10 +320,12 @@ public class PlayerMovement : MonoBehaviour
   
     }
 
+    public void UIPose(int index)
+    {
+        if (index ==1&& !currentAnimation.IsName("FrontStand")) { playerAnimator.CrossFade("FrontStand", 0f, 0); }
+        else if (index==2 && !currentAnimation.IsName("Idle") ) { playerAnimator.CrossFade("Idle", 0f, 0); }
 
-
-   
-
+    }
 
 
 }

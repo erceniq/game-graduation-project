@@ -83,6 +83,8 @@ public class PlayerGun : MonoBehaviour
 
     private void Aim()
     {
+        if (UIManager.Instance.currentGameState == GameState.UI) return;
+
         Vector3 mousePosition = Mouse.current.position.ReadValue();
         mousePosition.z = Camera.main.WorldToScreenPoint(shoulderPivot.position).z;
         Vector3 mouseWorldPosition = Camera.main.ScreenToWorldPoint(mousePosition);
