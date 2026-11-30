@@ -9,7 +9,7 @@ public class SaveStation : MonoBehaviour, IInteractable
     [SerializeField] PlayerMovement playerMovement;
     [SerializeField] PlayerInputHandler inputHandler;
     [SerializeField] GameObject UIPanel;
-
+    public bool onsaveui = false;
     public void Interact()
     {
         EnergyFill();
@@ -30,6 +30,7 @@ public class SaveStation : MonoBehaviour, IInteractable
 
         SaveSystem.Save(data);
         UIManager.Instance.OpenWindow(UIPanel);
+        onsaveui = true;
     }
 
     private void EnergyFill()

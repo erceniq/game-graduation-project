@@ -81,7 +81,7 @@ public class PlayerMovement : MonoBehaviour
     public PlayerAbilityUnlocks doubleJump;
     public PlayerAbilityUnlocks sprint;
 
-
+    public SaveStation sst;
 
 
     private void Start()
@@ -91,6 +91,7 @@ public class PlayerMovement : MonoBehaviour
         playerGun=GetComponentInChildren<PlayerGun>();
         inputHandler = GetComponent<PlayerInputHandler>();
         controller = GetComponent<CharacterController>();
+        sst = FindAnyObjectByType<SaveStation>();
     }
     private void FixedUpdate()
     {
@@ -204,7 +205,8 @@ public class PlayerMovement : MonoBehaviour
                 float inputMagnitude = Mathf.Abs(inputHandler.moveInput.x);
                 if (inputMagnitude > 0.05f && !currentAnimation.IsName("Sprint") && isSprinting) { playerAnimator.CrossFade("Sprint", 0, 0); }
                 if (inputMagnitude > 0.05f && !currentAnimation.IsName("Run")&&!isSprinting) { playerAnimator.CrossFade("Run", 0, 0); }
-                if (inputMagnitude < 0.05f && !currentAnimation.IsName("Idle")) { playerAnimator.CrossFade("Idle", 0f, 0); }
+                if (inputMagnitude < 0.05f && !currentAnimation.IsName("Idle") && !currentAnimation.IsName("FrontStand")) { playerAnimator.CrossFade("Idle", 0f, 0); }
+                if (sst.onsaveui && !currentAnimation.IsName("FrontStand")) { playerAnimator.CrossFade("FrontStand", 0f, 0); }
                 break;
 
             case MovementState.Airborne:
