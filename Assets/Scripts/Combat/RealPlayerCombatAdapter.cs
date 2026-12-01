@@ -19,6 +19,10 @@ namespace HUMAN.Combat
         [Header("Health Settings")]
         [SerializeField] private float maxHealth = 100f;
 
+        [Header("3D Diegetic HUD")]
+        [Tooltip("Prototype1Level Real 3D HUD uzerindeki HP Bar (HudBars/Bar.003 - HudHPMat _Fill)")]
+        [SerializeField] private GameObject hpBar3D;
+
         [Header("Melee Attack Settings (LMB)")]
         [SerializeField] private float meleeDamage = 25f;
         [SerializeField] private float meleePoiseDamage = 25f;
@@ -121,7 +125,19 @@ namespace HUMAN.Combat
                 PlayerHUD.Instance.SetMaxHealth(maxHealth);
                 PlayerHUD.Instance.SetHealth(currentHealth, true);
             }
+            SyncHealthTo3DHUD();
             SyncEnergyToHUD();
+        }
+
+        public void SyncHealthTo3DHUD()
+        {
+            if (hpBar3D == null) return;
+            SkinnedMeshRenderer smr = hpBar3D.GetComponent<SkinnedMeshRenderer>();
+            if (smr != null && smr.materials != null && smr.materials.Length > 1 && smr.materials[1] != null)
+            {
+                float ratio = maxHealth > 0f ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;
+                smr.materials[1].SetFloat("_Fill", ratio);
+            }
         }
 
         private void Update()
@@ -458,6 +474,7 @@ namespace HUMAN.Combat
             {
                 PlayerHUD.Instance.SetHealth(currentHealth);
             }
+            SyncHealthTo3DHUD();
 
             // Knockback her zaman dusmandan oyuncuya dogru (uzaga)
             float pushDir;

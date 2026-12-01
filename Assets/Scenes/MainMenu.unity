@@ -12517,7 +12517,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a12037b465c775e4fbed26bd0edb6fb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUMAN.UI.MenuSceneLoader
-  gameSceneName: gg
+  gameSceneName: Prototype1Level Real
   resetTimeScale: 1
   fadeOverlay: {fileID: 2009539701}
   fadeDuration: 0.5

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 public enum GameState
 {
@@ -8,10 +7,8 @@ public enum GameState
     UI,
 }
 
-
 public class UIManager : MonoBehaviour
 {
-
     [SerializeField] private GameState _currentGameState;
     public GameState currentGameState
     {
@@ -20,14 +17,15 @@ public class UIManager : MonoBehaviour
         {
             if (_currentGameState == value) return;
             _currentGameState = value;
-            GameStateManager(); 
+            GameStateManager();
         }
     }
 
     public static UIManager Instance { get; private set; }
+    public bool HasOpenWindows => openWindows.Count > 0;
 
     [SerializeField] private PlayerInputHandler inputHandler;
-    private Stack<GameObject> openWindows = new Stack<GameObject>();
+    private readonly Stack<GameObject> openWindows = new Stack<GameObject>();
 
     public Camera UICamera;
     public PlayerMovement playerMovement;
@@ -35,32 +33,51 @@ public class UIManager : MonoBehaviour
 
     private Vector3 uiCamInitialLocalPos;
     private Quaternion uiCamInitialLocalRot;
-    private void Start()
-    {
 
-        uiCamInitialLocalPos = UICamera.transform.localPosition;
-        uiCamInitialLocalRot = UICamera.transform.localRotation;
-
-        _currentGameState = GameState.Play;
-        GameStateManager();
-    }
     private void Awake()
     {
         Instance = this;
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
+    private void Start()
+    {
+        if (UICamera != null)
+        {
+            uiCamInitialLocalPos = UICamera.transform.localPosition;
+            uiCamInitialLocalRot = UICamera.transform.localRotation;
+        }
+
+        _currentGameState = GameState.Play;
+        GameStateManager();
+    }
+
     private void OnEnable()
     {
-        inputHandler.OnExitUIPressed += CloseUpmostWindow;
+        if (inputHandler != null)
+        {
+            inputHandler.OnExitUIPressed += CloseUpmostWindow;
+        }
     }
 
     private void OnDisable()
     {
-        inputHandler.OnExitUIPressed -= CloseUpmostWindow;
+        if (inputHandler != null)
+        {
+            inputHandler.OnExitUIPressed -= CloseUpmostWindow;
+        }
     }
+
     public void OpenWindow(GameObject panel)
     {
-        if (panel.activeSelf) return;
+        if (panel == null || panel.activeSelf) return;
 
         panel.SetActive(true);
         openWindows.Push(panel);
@@ -70,12 +87,13 @@ public class UIManager : MonoBehaviour
             currentGameState = GameState.UI;
         }
     }
+
     public void CloseUpmostWindow()
     {
         if (openWindows.Count > 0)
         {
             GameObject sonPencere = openWindows.Pop();
-            sonPencere.SetActive(false);
+            if (sonPencere != null) sonPencere.SetActive(false);
 
             if (openWindows.Count == 0)
             {
@@ -84,38 +102,33 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    void GameStateManager()
+    private void GameStateManager()
     {
         switch (_currentGameState)
         {
             case GameState.Play:
+                if (UICamera != null && player != null)
+                {
+                    UICamera.transform.SetParent(player);
+                    UICamera.transform.localPosition = uiCamInitialLocalPos;
+                    UICamera.transform.localRotation = uiCamInitialLocalRot;
+                }
 
-                UICamera.transform.SetParent(player);
-                UICamera.transform.localPosition = uiCamInitialLocalPos;
-                UICamera.transform.localRotation = uiCamInitialLocalRot;
-
-                player.rotation = Quaternion.Euler(0f,90f,0f);
-
-                playerMovement.UIPose(2);
-                inputHandler.SetInputEnabled(true);
-                //Cursor.visible = false;
-                //Cursor.lockState = CursorLockMode.Locked;
-                Time.timeScale = 1;
-
-
+                if (player != null) player.rotation = Quaternion.Euler(0f, 90f, 0f);
+                if (playerMovement != null) playerMovement.UIPose(2);
+                if (inputHandler != null) inputHandler.SetInputEnabled(true);
+                Time.timeScale = 1f;
                 break;
+
             case GameState.UI:
-                
-                playerMovement.UIPose(1);
-                player.rotation = Quaternion.Euler(0f, 0f, 0f);
-                UICamera.transform.SetParent(null);
-                inputHandler.SetInputEnabled(false);
+                if (playerMovement != null) playerMovement.UIPose(1);
+                if (player != null) player.rotation = Quaternion.Euler(0f, 0f, 0f);
+                if (UICamera != null) UICamera.transform.SetParent(null);
+                if (inputHandler != null) inputHandler.SetInputEnabled(false);
                 Cursor.visible = true;
                 Cursor.lockState = CursorLockMode.None;
-                Time.timeScale = 0;
+                Time.timeScale = 0f;
                 break;
-
         }
     }
 }
-

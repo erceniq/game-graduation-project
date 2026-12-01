@@ -87,6 +87,12 @@ namespace HUMAN.UI
 
         public void HandleEscapePressed()
         {
+            // Eger Save UI gibi bir oyun ici UIManager penceresi aciksa once onu kapatmasina izin ver
+            if (!isPaused && UIManager.Instance != null && UIManager.Instance.HasOpenWindows)
+            {
+                return;
+            }
+
             if (isPaused)
             {
                 ResumeGame();
