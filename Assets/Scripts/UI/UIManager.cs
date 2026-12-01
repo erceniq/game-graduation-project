@@ -105,8 +105,9 @@ public class UIManager : MonoBehaviour
 
                 break;
             case GameState.UI:
-                player.rotation = Quaternion.Euler(0f, 0f, 0f);
+                
                 playerMovement.UIPose(1);
+                player.rotation = Quaternion.Euler(0f, 0f, 0f);
                 UICamera.transform.SetParent(null);
                 inputHandler.SetInputEnabled(false);
                 Cursor.visible = true;
