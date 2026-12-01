@@ -128,17 +128,13 @@ namespace HUMAN.Enemy.Testing
 #if ENABLE_INPUT_SYSTEM
             if (Mouse.current != null)
             {
+                // GDD Control Scheme: LMB = Melee Attack, RMB = Ranged Attack, MMB = Parry/Block
                 attackPressed = Mouse.current.leftButton.wasPressedThisFrame;
-                parryPressed = Mouse.current.rightButton.wasPressedThisFrame;
-            }
-            if (Keyboard.current != null)
-            {
-                if (Keyboard.current.kKey.wasPressedThisFrame) parryPressed = true;
-                if (Keyboard.current.jKey.wasPressedThisFrame) attackPressed = true;
+                parryPressed = Mouse.current.middleButton.wasPressedThisFrame;
             }
 #else
             attackPressed = Input.GetMouseButtonDown(0);
-            parryPressed = Input.GetMouseButtonDown(1);
+            parryPressed = Input.GetMouseButtonDown(2);
 #endif
 
             // Sağ Tık ile savuşturma (Parry) penceresini aç

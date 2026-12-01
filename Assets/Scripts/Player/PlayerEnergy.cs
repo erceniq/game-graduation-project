@@ -1,25 +1,28 @@
+using System;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
+
 public enum EnergyLevel
 {
     Normal,
     Low,
     Zero,
 }
+
 public class PlayerEnergy : MonoBehaviour
 {
     [Header("Energy")]
-    public float maxEnergy;
-    public float firstThresholdEnergy;
-    public float SecondTresholdEnergy;
-    public float currentEnergy;
+    public float maxEnergy = 100f;
+    public float firstThresholdEnergy = 30f;
+    public float SecondTresholdEnergy = 5f;
+    public float currentEnergy = 100f;
     public float autoEnergyGain;
     public float normalEnergyGain = 5f;
 
+    [Tooltip("Ates etme veya kosma (sprint) sonrasi enerji yenilenmesinin baslamasi icin bekleme suresi (sn)")]
+    public float energyRegenDelay = 1.2f;
+
     public EnergyLevel currentEnergyLevel = EnergyLevel.Normal;
-
-
 
     public PlayerAbilityUnlocks sprint;
 
@@ -27,35 +30,47 @@ public class PlayerEnergy : MonoBehaviour
     public TextMeshProUGUI energyText;
     public GameObject ENBar;
 
-
-
-
     [Header("Reference")]
     public PlayerMovement playerMovement;
 
+    public event Action<float, float> OnEnergyChanged;
 
+    private float regenDelayTimer = 0f;
+    private float lastBroadcastEnergy = -1f;
+
+    public bool HasEnoughEnergy(float cost)
+    {
+        return currentEnergy >= Mathf.Max(0f, cost);
+    }
+
+    private void Awake()
+    {
+        if (playerMovement == null) playerMovement = GetComponent<PlayerMovement>();
+        maxEnergy = Mathf.Max(1f, maxEnergy);
+        currentEnergy = Mathf.Clamp(currentEnergy, 0f, maxEnergy);
+    }
 
     private void Start()
     {
-        autoEnergyGain= normalEnergyGain;
-        ENBar.gameObject.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", 1.0f);
-
-
+        autoEnergyGain = normalEnergyGain;
+        UpdateEnergyBarMaterial(maxEnergy > 0f ? (currentEnergy / maxEnergy) : 1f);
+        UpdateEnergyUI();
+        BroadcastEnergyIfChanged(true);
     }
-
-
 
     private void Update()
     {
+        if (Time.timeScale <= 0f) return;
         EnergyManagement();
     }
-
-
 
     private void EnergyManagement()
     {
         EnergyChange();
         EnergyLevelTransition();
+
+        if (playerMovement == null) return;
+
         switch (currentEnergyLevel)
         {
             case EnergyLevel.Normal:
@@ -63,20 +78,22 @@ public class PlayerEnergy : MonoBehaviour
                 playerMovement.jumpMultiplier = 1.0f;
                 autoEnergyGain = normalEnergyGain;
                 break;
+
             case EnergyLevel.Low:
-                playerMovement.speedMultiplier = 0.5f;
-                playerMovement.jumpMultiplier = 0.7f;
-                autoEnergyGain = normalEnergyGain / 2;
+                playerMovement.speedMultiplier = 0.75f;
+                playerMovement.jumpMultiplier = 0.85f;
+                autoEnergyGain = normalEnergyGain * 0.75f;
                 break;
+
             case EnergyLevel.Zero:
-                playerMovement.speedMultiplier = 0f;
-                playerMovement.jumpMultiplier = 0f;
-                autoEnergyGain = 0f;
-                currentEnergy = 0;
-                autoEnergyGain = 0;
+                // Softlock giderildi: 0 enerjide karakter kalici olarak donmaz ve regen bekleme suresi bitince toparlanir
+                playerMovement.speedMultiplier = 0.65f;
+                playerMovement.jumpMultiplier = 0.80f;
+                autoEnergyGain = normalEnergyGain * 0.5f;
                 break;
         }
     }
+
     private void EnergyLevelTransition()
     {
         if (currentEnergy <= SecondTresholdEnergy)
@@ -104,20 +121,30 @@ public class PlayerEnergy : MonoBehaviour
 
     private void EnergyChange()
     {
-        //autogain
-        currentEnergy = currentEnergy + autoEnergyGain * Time.deltaTime;
-        if (currentEnergy > maxEnergy) currentEnergy = maxEnergy;
+        bool isSprintingNow = playerMovement != null && playerMovement.isSprinting && sprint != null;
 
-        //sprint
-        if (playerMovement.isSprinting)
+        if (isSprintingNow)
         {
-            if (currentEnergy <= 0) return;
-            currentEnergy = currentEnergy-sprint.energyCost*Time.deltaTime;
+            if (currentEnergy > 0f)
+            {
+                currentEnergy = Mathf.Clamp(currentEnergy - sprint.energyCost * Time.deltaTime, 0f, maxEnergy);
+                regenDelayTimer = energyRegenDelay;
+            }
+        }
+        else
+        {
+            if (regenDelayTimer > 0f)
+            {
+                regenDelayTimer -= Time.deltaTime;
+            }
+            else if (currentEnergy < maxEnergy && autoEnergyGain > 0f)
+            {
+                currentEnergy = Mathf.Clamp(currentEnergy + autoEnergyGain * Time.deltaTime, 0f, maxEnergy);
+            }
         }
 
-        
-
         UpdateEnergyUI();
+        BroadcastEnergyIfChanged(false);
     }
 
     public void UpdateEnergyUI()
@@ -125,22 +152,47 @@ public class PlayerEnergy : MonoBehaviour
         if (energyText != null)
         {
             energyText.text = $"Energy: {currentEnergy:F1} / {maxEnergy}";
-            // Deðerin 0 ile 1 arasýnda olduðunu varsayarsak (örneðin 0.5f)
-            if (ENBar != null)
-            {
-                float fillAmount = Mathf.InverseLerp(0, maxEnergy, currentEnergy);
-                if (ENBar.GetComponent<SkinnedMeshRenderer>().materials[1] != null)
-                {
-                    ENBar.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", fillAmount);
-                }
-            }
+        }
+
+        float fillAmount = maxEnergy > 0f ? Mathf.Clamp01(currentEnergy / maxEnergy) : 0f;
+        UpdateEnergyBarMaterial(fillAmount);
+    }
+
+    private void UpdateEnergyBarMaterial(float fillAmount)
+    {
+        if (ENBar == null) return;
+        SkinnedMeshRenderer smr = ENBar.GetComponent<SkinnedMeshRenderer>();
+        if (smr != null && smr.materials != null && smr.materials.Length > 1 && smr.materials[1] != null)
+        {
+            smr.materials[1].SetFloat("_Fill", Mathf.Clamp01(fillAmount));
         }
     }
 
     public void GunEnergyUsage(float energycost)
     {
-        Debug.Log("real");
-        currentEnergy  -= energycost;
+        float cost = Mathf.Max(0f, energycost);
+        currentEnergy = Mathf.Clamp(currentEnergy - cost, 0f, maxEnergy);
+        regenDelayTimer = energyRegenDelay;
+        EnergyLevelTransition();
         UpdateEnergyUI();
+        BroadcastEnergyIfChanged(true);
+    }
+
+    public void RestoreEnergy(float amount)
+    {
+        if (amount <= 0f) return;
+        currentEnergy = Mathf.Clamp(currentEnergy + amount, 0f, maxEnergy);
+        EnergyLevelTransition();
+        UpdateEnergyUI();
+        BroadcastEnergyIfChanged(true);
+    }
+
+    private void BroadcastEnergyIfChanged(bool force)
+    {
+        if (force || Mathf.Abs(currentEnergy - lastBroadcastEnergy) > 0.01f)
+        {
+            lastBroadcastEnergy = currentEnergy;
+            OnEnergyChanged?.Invoke(currentEnergy, maxEnergy);
+        }
     }
 }

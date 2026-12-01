@@ -260,6 +260,56 @@
             ]
         },
         {
+            "name": "Combat",
+            "id": "a7f14b6c-3d21-4f88-9b7e-2c4d9e81a501",
+            "actions": [
+                {
+                    "name": "MeleeAttack",
+                    "type": "Button",
+                    "id": "b1c2d3e4-5f60-4a71-8b82-9c93d0e1f202",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Parry",
+                    "type": "Button",
+                    "id": "c2d3e4f5-6a71-4b82-9c93-0d04e1f2a303",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "d3e4f5a6-7b82-4c93-8d04-1e15f2a3b404",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MeleeAttack",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e4f5a6b7-8c93-4d04-9e15-2f26a3b4c505",
+                    "path": "<Mouse>/middleButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Parry",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
             "name": "UI",
             "id": "6e5d7df0-0ccc-4d98-9d22-da29c1d0617d",
             "actions": [

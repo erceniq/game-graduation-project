@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PlayerUpgrades : MonoBehaviour
 {
-    PlayerAnimationSwitch animationSwitch;
+    private PlayerAnimationSwitch animationSwitch;
 
     public PlayerAbilityUnlocks[] abilityList;
     public PlayerAbilityUnlocks legUpgrade;
@@ -11,38 +11,55 @@ public class PlayerUpgrades : MonoBehaviour
     public PlayerAbilityUnlocks shoulderRightUpgrade;
 
     [SerializeField] private Transform playerModel;
+
     private void Awake()
     {
         animationSwitch = GetComponent<PlayerAnimationSwitch>();
-        if(legUpgrade==null) legUpgrade = abilityList[0];
-        if (backUpgrade == null) backUpgrade = abilityList[4];
-        if (shoulderLeftUpgrade == null) shoulderLeftUpgrade = abilityList[8];
-        if (shoulderRightUpgrade == null) shoulderRightUpgrade = abilityList[8];
+        if (abilityList == null || abilityList.Length == 0) return;
+
+        if (legUpgrade == null && abilityList.Length > 0) legUpgrade = abilityList[0];
+        if (backUpgrade == null && abilityList.Length > 4) backUpgrade = abilityList[4];
+        if (shoulderLeftUpgrade == null && abilityList.Length > 8) shoulderLeftUpgrade = abilityList[8];
+        if (shoulderRightUpgrade == null && abilityList.Length > 8) shoulderRightUpgrade = abilityList[8];
     }
-
-
 
     public void LegEquip(int index)
     {
-        Transform previousPart = playerModel.Find(legUpgrade.abilityName.Trim());
-        previousPart.gameObject.SetActive(false);
+        if (abilityList == null || index < 0 || index >= abilityList.Length || abilityList[index] == null) return;
 
+        if (playerModel != null && legUpgrade != null)
+        {
+            Transform previousPart = playerModel.Find(legUpgrade.abilityName.Trim());
+            if (previousPart != null) previousPart.gameObject.SetActive(false);
+        }
 
-        animationSwitch.EquipAnimations(abilityList[index]);
+        if (animationSwitch != null) animationSwitch.EquipAnimations(abilityList[index]);
         legUpgrade = abilityList[index];
-        Transform newPart = playerModel.Find(legUpgrade.abilityName.Trim());
-        newPart.gameObject.SetActive(true);
+
+        if (playerModel != null)
+        {
+            Transform newPart = playerModel.Find(legUpgrade.abilityName.Trim());
+            if (newPart != null) newPart.gameObject.SetActive(true);
+        }
     }
+
     public void BackEquip(int index)
     {
-        Transform previousPart = playerModel.Find(backUpgrade.abilityName.Trim());
-        previousPart.gameObject.SetActive(false);
+        if (abilityList == null || index < 0 || index >= abilityList.Length || abilityList[index] == null) return;
 
+        if (playerModel != null && backUpgrade != null)
+        {
+            Transform previousPart = playerModel.Find(backUpgrade.abilityName.Trim());
+            if (previousPart != null) previousPart.gameObject.SetActive(false);
+        }
 
-        animationSwitch.EquipAnimations(abilityList[index]);
+        if (animationSwitch != null) animationSwitch.EquipAnimations(abilityList[index]);
         backUpgrade = abilityList[index];
-        Transform newPart = playerModel.Find(backUpgrade.abilityName.Trim());
-        newPart.gameObject.SetActive(true);
-    }
 
+        if (playerModel != null)
+        {
+            Transform newPart = playerModel.Find(backUpgrade.abilityName.Trim());
+            if (newPart != null) newPart.gameObject.SetActive(true);
+        }
+    }
 }

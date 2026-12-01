@@ -86,25 +86,25 @@ public class HUDTester : MonoBehaviour
 
     private void HandleEnergyInput(PlayerHUD hud)
     {
-        Mouse mouse = Mouse.current;
-        if (mouse == null) return;
+        Keyboard kb = Keyboard.current;
+        if (kb == null) return;
 
-        // Sol Tık: Enerjiyi Azalt (-1)
-        if (mouse.leftButton.wasPressedThisFrame)
+        // '[' Tusu: Enerjiyi Azalt (-1) (LMB/RMB dovus tuslariyla cakismaz)
+        if (kb.leftBracketKey.wasPressedThisFrame)
         {
             hud.ConsumeEnergy(1);
             if (logToConsole)
             {
-                Debug.Log($"<color=orange>[HUDTester] Sol Tık: Enerji azaltıldı (-1). Mevcut Enerji: {hud.CurrentEnergy}</color>");
+                Debug.Log($"<color=orange>[HUDTester] '[' Tusu: Enerji azaltildi (-1). Mevcut Enerji: {hud.CurrentEnergy}</color>");
             }
         }
-        // Sağ Tık: Enerjiyi Arttır (+1)
-        else if (mouse.rightButton.wasPressedThisFrame)
+        // ']' Tusu: Enerjiyi Arttir (+1)
+        else if (kb.rightBracketKey.wasPressedThisFrame)
         {
             hud.AddEnergy(1);
             if (logToConsole)
             {
-                Debug.Log($"<color=cyan>[HUDTester] Sağ Tık: Enerji arttırıldı (+1). Mevcut Enerji: {hud.CurrentEnergy}</color>");
+                Debug.Log($"<color=cyan>[HUDTester] ']' Tusu: Enerji arttirildi (+1). Mevcut Enerji: {hud.CurrentEnergy}</color>");
             }
         }
     }

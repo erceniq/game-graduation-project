@@ -261,7 +261,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3646276363530955703, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.18
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3646276363530955703, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
       propertyPath: m_LocalRotation.w
@@ -375,11 +375,11 @@ MonoBehaviour:
     m_Bits: 4294967295
   parryWindowDuration: 0.35
   parryCooldown: 0.55
+  parryEnergyReward: 20
   hitKnockbackForce: 5
   parryRecoilForce: 3
   knockbackDecay: 12
   zPositionLock: 0
-  gunPoiseMultiplier: 0.5
 --- !u!1 &188097793
 GameObject:
   m_ObjectHideFlags: 0

@@ -329,7 +329,9 @@ namespace HUMAN.Enemy.UI
             Transform existing = transform.Find("EnemyWorldUI_Canvas");
             if (existing != null)
             {
-                DestroyImmediate(existing.gameObject);
+                existing.name = "EnemyWorldUI_Canvas_Destroying";
+                existing.gameObject.SetActive(false);
+                Destroy(existing.gameObject);
             }
 
             GameObject cObj = new GameObject("EnemyWorldUI_Canvas");

@@ -39,7 +39,7 @@ namespace HUMAN.Enemy
             if (enemyBrain == null || !enemyBrain.IsAlive) return;
 
             PlasmaBullet bullet = projectileObj.GetComponent<PlasmaBullet>();
-            if (bullet == null) return;
+            if (bullet == null || bullet.HasDealtDamage) return;
 
             GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
             Vector3 hitDir = (transform.position - projectileObj.transform.position).normalized;

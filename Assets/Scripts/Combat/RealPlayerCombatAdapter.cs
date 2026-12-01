@@ -11,30 +11,25 @@ using HUMAN.Enemy;
 namespace HUMAN.Combat
 {
     /// <summary>
-    /// 'character-movement' branch'inden gelen ana karakterin ('real player') kendi scriptlerine
-    /// (PlayerMovement, PlayerInputHandler, PlayerEnergy, PlayerGun) HIC DOKUNMADAN,
-    /// disaridan eklenen adaptör bileseni.
-    /// - IDamageable & IParryable uygular (EnemyBrain, Hitbox, Hurtbox, PoiseSystem ile tam uyum).
-    /// - PlayerHUD uzerinde Can (Health), Enerji/Sarjor ve Parry Fist Energy guncellemelerini senkronize eder.
-    /// - PlayerGun atislarini (Hitscan: Rifle, Shotgun, Submachine) IDamageable dusmanlara kopruler.
-    /// - Sag Tik / K ile Soulslike Parry, J / F ile yakin dovus saldirisi, CharacterController uzerinden
-    ///   2.5D Knockback ve parried slow-motion (+ mavi ton efekti) saglar.
+    /// Ana karakter ('real player') icin IDamageable, IParryable, Yakin Dovus (LMB), Parry (MMB),
+    /// 2.5D Knockback, Slow-Motion ve 1:1 PlayerHUD (Can, Enerji/Mermi, Enerji Pips) senkronizasyon bileseni.
     /// </summary>
     public class RealPlayerCombatAdapter : MonoBehaviour, IDamageable, IParryable
     {
         [Header("Health Settings")]
         [SerializeField] private float maxHealth = 100f;
 
-        [Header("Melee Attack Settings (J / F)")]
+        [Header("Melee Attack Settings (LMB)")]
         [SerializeField] private float meleeDamage = 25f;
         [SerializeField] private float meleePoiseDamage = 25f;
         [SerializeField] private float meleeRange = 1.65f;
         [SerializeField] private float meleeCooldown = 0.45f;
         [SerializeField] private LayerMask attackLayers = ~0;
 
-        [Header("Parry Settings (RMB / K)")]
+        [Header("Parry Settings (MMB)")]
         [SerializeField] private float parryWindowDuration = 0.35f;
         [SerializeField] private float parryCooldown = 0.55f;
+        [SerializeField] private float parryEnergyReward = 20f;
 
         [Header("2.5D Knockback Settings")]
         [SerializeField] private float hitKnockbackForce = 5.0f;
@@ -42,19 +37,11 @@ namespace HUMAN.Combat
         [SerializeField] private float knockbackDecay = 12.0f;
         [SerializeField] private float zPositionLock = 0f;
 
-        [Header("Gun Hitscan Damage Bridge")]
-        [Tooltip("PlayerGun atislari sirasinda dusmana verilecek poise hasari carpani")]
-        [SerializeField] private float gunPoiseMultiplier = 0.5f;
-
-        // Cached external references (read-only consumption of character-movement scripts)
         private CharacterController characterController;
         private PlayerInputHandler inputHandler;
         private PlayerEnergy playerEnergy;
-        private PlayerGun playerGun;
         private Animator playerAnimator;
-        private Transform gunTipTransform;
 
-        // Runtime state
         private float currentHealth;
         private bool isInitialized;
         private bool isParryActive;
@@ -64,9 +51,6 @@ namespace HUMAN.Combat
         private float attackActiveTimer;
         private float attackCooldownTimer;
         private float knockbackVelocityX;
-        private float previousEnergy = -1f;
-        private int lastHudEnergyInt = -1;
-        private int lastHudMaxEnergyInt = -1;
         private Coroutine slowMoCoroutine;
 
         public bool IsAlive
@@ -93,14 +77,7 @@ namespace HUMAN.Combat
 
         public event Action<float, float> OnHealthChanged;
 
-        public float FacingDirection
-        {
-            get
-            {
-                float y = transform.eulerAngles.y;
-                return (y > 10f && y < 170f) ? 1f : -1f;
-            }
-        }
+        public float FacingDirection => transform.forward.x >= 0f ? 1f : -1f;
 
         public void EnsureInitialized()
         {
@@ -113,35 +90,27 @@ namespace HUMAN.Combat
             characterController = GetComponent<CharacterController>();
             inputHandler = GetComponent<PlayerInputHandler>();
             playerEnergy = GetComponent<PlayerEnergy>();
-            playerGun = GetComponent<PlayerGun>();
-            if (playerGun == null) playerGun = GetComponentInChildren<PlayerGun>();
             playerAnimator = GetComponentInChildren<Animator>();
-
-            // GunTip transformunu bul (PlayerGun'in private gunTip alanina dokunmadan hiyerarsiden)
-            Transform[] allChildren = GetComponentsInChildren<Transform>(true);
-            for (int i = 0; i < allChildren.Length; i++)
-            {
-                if (allChildren[i].name.Equals("GunTip", StringComparison.OrdinalIgnoreCase))
-                {
-                    gunTipTransform = allChildren[i];
-                    break;
-                }
-            }
 
             if (!gameObject.CompareTag("Player"))
             {
                 try { gameObject.tag = "Player"; } catch { }
-            }
-
-            if (playerEnergy != null)
-            {
-                previousEnergy = playerEnergy.currentEnergy;
             }
         }
 
         private void Awake()
         {
             EnsureInitialized();
+        }
+
+        private void OnEnable()
+        {
+            EnsureInitialized();
+            if (playerEnergy != null)
+            {
+                playerEnergy.OnEnergyChanged -= HandleEnergyChanged;
+                playerEnergy.OnEnergyChanged += HandleEnergyChanged;
+            }
         }
 
         private void Start()
@@ -161,10 +130,13 @@ namespace HUMAN.Combat
 
             UpdateTimers(Time.deltaTime);
             HandleCombatInput();
-            MonitorGunHitscanBridge();
             ApplyKnockbackMovement(Time.deltaTime);
             SyncEnergyToHUD();
-            LockZPlane();
+        }
+
+        private void HandleEnergyChanged(float current, float max)
+        {
+            SyncEnergyToHUD();
         }
 
         private void UpdateTimers(float dt)
@@ -201,24 +173,42 @@ namespace HUMAN.Combat
         private void HandleCombatInput()
         {
             if (inputHandler != null && !inputHandler.isInputEnabled) return;
+            if (UIManager.Instance != null && UIManager.Instance.currentGameState == GameState.UI) return;
 
             bool parryPressed = false;
             bool meleePressed = false;
 
+            // GDD Control Scheme:
+            // - Melee Attack: Sol Tik (<Mouse>/leftButton) -> Combat/MeleeAttack
+            // - Ranged Attack: Sag Tik (<Mouse>/rightButton) -> Guns/Shoot (PlayerGun)
+            // - Parry / Block: Orta Fare Tusu (<Mouse>/middleButton) -> Combat/Parry
+            if (inputHandler != null)
+            {
+                if (inputHandler.meleePressed)
+                {
+                    meleePressed = true;
+                    inputHandler.ConsumeMeleePress();
+                }
+
+                if (inputHandler.parryPressed)
+                {
+                    parryPressed = true;
+                    inputHandler.ConsumeParryPress();
+                }
+            }
+            else
+            {
 #if ENABLE_INPUT_SYSTEM
-            if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
-            {
-                parryPressed = true;
-            }
-            if (Keyboard.current != null)
-            {
-                if (Keyboard.current.kKey.wasPressedThisFrame) parryPressed = true;
-                if (Keyboard.current.jKey.wasPressedThisFrame || Keyboard.current.fKey.wasPressedThisFrame) meleePressed = true;
-            }
+                if (Mouse.current != null)
+                {
+                    if (Mouse.current.leftButton.wasPressedThisFrame) meleePressed = true;
+                    if (Mouse.current.middleButton.wasPressedThisFrame) parryPressed = true;
+                }
 #else
-            if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.K)) parryPressed = true;
-            if (Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.F)) meleePressed = true;
+                if (Input.GetMouseButtonDown(0)) meleePressed = true;
+                if (Input.GetMouseButtonDown(2)) parryPressed = true;
 #endif
+            }
 
             if (parryPressed && !isParryActive && parryCooldownTimer <= 0f && !isAttacking)
             {
@@ -250,7 +240,7 @@ namespace HUMAN.Combat
             attackCooldownTimer = meleeCooldown;
 
             float dir = FacingDirection;
-            Vector3 attackCenter = transform.position + new Vector3(dir * 1.15f, 0.2f, 0f);
+            Vector3 attackCenter = transform.position + new Vector3(dir * 1.25f, 0.2f, 0f);
             attackCenter.z = zPositionLock;
 
             Collider[] hits = Physics.OverlapSphere(attackCenter, meleeRange, attackLayers);
@@ -259,12 +249,12 @@ namespace HUMAN.Combat
             for (int i = 0; i < hits.Length; i++)
             {
                 Collider hit = hits[i];
-                if (hit.transform.IsChildOf(transform)) continue;
+                if (hit == null || hit.transform.IsChildOf(transform)) continue;
 
                 IDamageable damageable = hit.GetComponent<IDamageable>();
                 if (damageable == null) damageable = hit.GetComponentInParent<IDamageable>();
 
-                if (damageable != null)
+                if (damageable != null && damageable.IsAlive)
                 {
                     GameObject rootObj = hit.transform.root.gameObject;
                     if (damagedRoots.Contains(rootObj)) continue;
@@ -288,6 +278,13 @@ namespace HUMAN.Combat
 
                     damageable.TakeDamage(dmg);
 
+                    if (!(damageable is Hurtbox))
+                    {
+                        IPoiseDamageable poiseTarget = hit.GetComponent<IPoiseDamageable>()
+                                                    ?? hit.GetComponentInParent<IPoiseDamageable>();
+                        if (poiseTarget != null) poiseTarget.TakePoiseDamage(meleePoiseDamage);
+                    }
+
                     if (!enemyParrying && CombatFeedbackController.HasInstance)
                     {
                         CombatFeedbackController.Instance.TriggerEnemyHitFeedback(rootObj, contactPoint, dmg.HitDirection);
@@ -297,105 +294,31 @@ namespace HUMAN.Combat
         }
 
         /// <summary>
-        /// PlayerGun.cs dosyasina dokunmadan hitscan silahlarin (Rifle, Shotgun, Submachine)
-        /// ates ettigi kareyi PlayerEnergy dususu uzerinden algilar ve menzildeki IDamageable dusmana hasar uygular.
-        /// (Plasma mermileri ise EnemyProjectileBridge uzerinden carpismayla hasar verir.)
+        /// PlayerEnergy (0..maxEnergy) degerini PlayerHUD uzerindeki hem Mermi/Enerji sayacina
+        /// hem de Fist Energy segmentlerine (pips) 1:1 gercek zamanli ve dogru yonde senkronize eder.
         /// </summary>
-        private void MonitorGunHitscanBridge()
-        {
-            if (playerEnergy == null || playerGun == null || playerGun.guns == null) return;
-
-            float current = playerEnergy.currentEnergy;
-            if (previousEnergy >= 0f && inputHandler != null && inputHandler.gunShooting)
-            {
-                float drain = playerGun.guns.gunEnergyDrain;
-                if (drain > 0.01f && (previousEnergy - current) >= drain * 0.5f)
-                {
-                    if (playerGun.guns.gunType != GunType.Plasma)
-                    {
-                        ApplyHitscanGunDamage(playerGun.guns);
-                    }
-                }
-            }
-            previousEnergy = current;
-        }
-
-        private void ApplyHitscanGunDamage(Guns activeGun)
-        {
-            Transform originT = gunTipTransform != null ? gunTipTransform : transform;
-            Vector3 origin = originT.position;
-            Vector3 baseDir = gunTipTransform != null ? gunTipTransform.forward : new Vector3(FacingDirection, 0f, 0f);
-            baseDir.z = 0f;
-            if (baseDir.sqrMagnitude < 0.001f) baseDir = new Vector3(FacingDirection, 0f, 0f);
-            baseDir.Normalize();
-
-            int pellets = activeGun.gunType == GunType.Shotgun ? Mathf.Max(1, activeGun.gunProjectileNumber) : 1;
-            float range = activeGun.gunRange > 0f ? activeGun.gunRange : 25f;
-
-            for (int p = 0; p < pellets; p++)
-            {
-                float spreadY = pellets > 1 ? UnityEngine.Random.Range(-activeGun.gunSpread, activeGun.gunSpread) : 0f;
-                Vector3 dir = (baseDir + new Vector3(0f, spreadY, 0f)).normalized;
-
-                RaycastHit[] hits = Physics.RaycastAll(origin, dir, range, attackLayers);
-                if (hits == null || hits.Length == 0) continue;
-
-                Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-
-                for (int i = 0; i < hits.Length; i++)
-                {
-                    Collider col = hits[i].collider;
-                    if (col == null || col.transform.IsChildOf(transform)) continue;
-
-                    IDamageable damageable = col.GetComponent<IDamageable>();
-                    if (damageable == null) damageable = col.GetComponentInParent<IDamageable>();
-
-                    if (damageable != null)
-                    {
-                        float dist = hits[i].distance;
-                        float falloffDenom = activeGun.gunType == GunType.Shotgun ? range : (range * 2f);
-                        float finalDamage = Mathf.Max(1f, Mathf.Round(activeGun.gunDamage - (activeGun.gunDamage * (dist / Mathf.Max(1f, falloffDenom)))));
-                        float finalPoise = finalDamage * gunPoiseMultiplier;
-
-                        DamageData dmg = new DamageData
-                        {
-                            Amount = finalDamage,
-                            PoiseDamage = finalPoise,
-                            HitPoint = hits[i].point,
-                            HitDirection = dir,
-                            Instigator = gameObject,
-                            IsParryable = false
-                        };
-
-                        EnemyBrain enemyBrain = col.GetComponentInParent<EnemyBrain>();
-                        bool enemyParrying = enemyBrain != null && enemyBrain.IsParryStanceActive;
-
-                        damageable.TakeDamage(dmg);
-
-                        if (!enemyParrying && CombatFeedbackController.HasInstance)
-                        {
-                            CombatFeedbackController.Instance.TriggerEnemyHitFeedback(col.transform.root.gameObject, hits[i].point, dir);
-                        }
-                        break;
-                    }
-
-                    // Solid ground/wall blocks the shot
-                    if (!col.isTrigger) break;
-                }
-            }
-        }
-
-        private void SyncEnergyToHUD()
+        public void SyncEnergyToHUD()
         {
             if (playerEnergy == null || !PlayerHUD.HasInstance) return;
 
-            int curInt = Mathf.Max(0, Mathf.RoundToInt(playerEnergy.currentEnergy));
+            PlayerHUD hud = PlayerHUD.Instance;
+            float clampedCurrent = Mathf.Clamp(playerEnergy.currentEnergy, 0f, playerEnergy.maxEnergy);
+            int curInt = Mathf.FloorToInt(clampedCurrent);
             int maxInt = Mathf.Max(1, Mathf.RoundToInt(playerEnergy.maxEnergy));
-            if (curInt != PlayerHUD.Instance.CurrentAmmo || maxInt != PlayerHUD.Instance.TotalAmmo)
+
+            if (curInt != hud.CurrentAmmo || maxInt != hud.TotalAmmo)
             {
-                lastHudEnergyInt = curInt;
-                lastHudMaxEnergyInt = maxInt;
-                PlayerHUD.Instance.UpdateMagazine(curInt, maxInt);
+                hud.UpdateMagazine(curInt, maxInt);
+            }
+
+            float ratio = clampedCurrent / Mathf.Max(1f, playerEnergy.maxEnergy);
+            int targetPips = clampedCurrent <= 0.01f
+                ? 0
+                : Mathf.Clamp(Mathf.CeilToInt(ratio * hud.MaxEnergyUnits), 1, hud.MaxEnergyUnits);
+
+            if (targetPips != hud.CurrentEnergy)
+            {
+                hud.SetEnergy(targetPips);
             }
         }
 
@@ -415,23 +338,6 @@ namespace HUMAN.Combat
 
                 knockbackVelocityX = Mathf.Lerp(knockbackVelocityX, 0f, knockbackDecay * dt);
                 if (Mathf.Abs(knockbackVelocityX) < 0.05f) knockbackVelocityX = 0f;
-            }
-        }
-
-        private void LockZPlane()
-        {
-            Vector3 pos = transform.position;
-            if (Mathf.Abs(pos.z - zPositionLock) > 0.005f)
-            {
-                if (characterController != null && characterController.enabled)
-                {
-                    characterController.Move(new Vector3(0f, 0f, zPositionLock - pos.z));
-                }
-                else
-                {
-                    pos.z = zPositionLock;
-                    transform.position = pos;
-                }
             }
         }
 
@@ -481,6 +387,10 @@ namespace HUMAN.Combat
 
         private void OnDisable()
         {
+            if (playerEnergy != null)
+            {
+                playerEnergy.OnEnergyChanged -= HandleEnergyChanged;
+            }
             if (playerAnimator != null) playerAnimator.speed = 1f;
             if (CombatFeedbackController.HasInstance)
             {
@@ -507,9 +417,12 @@ namespace HUMAN.Combat
                     : -FacingDirection;
                 ApplyKnockback(recoilDir, parryRecoilForce);
 
+                if (playerEnergy != null)
+                {
+                    playerEnergy.RestoreEnergy(parryEnergyReward);
+                }
                 if (PlayerHUD.HasInstance)
                 {
-                    PlayerHUD.Instance.AddEnergy(2);
                     PlayerHUD.Instance.TriggerParryEnergyPulse();
                 }
 

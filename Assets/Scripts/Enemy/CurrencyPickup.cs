@@ -87,6 +87,26 @@ namespace HUMAN.Enemy
             EnsureVisuals();
         }
 
+        private static Mesh cachedCubeMesh;
+
+        private static Mesh GetCubeMesh()
+        {
+            if (cachedCubeMesh != null) return cachedCubeMesh;
+
+            cachedCubeMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            if (cachedCubeMesh == null)
+            {
+                GameObject tempPrimitive = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var mf = tempPrimitive.GetComponent<MeshFilter>();
+                if (mf != null) cachedCubeMesh = mf.sharedMesh;
+                var col = tempPrimitive.GetComponent<Collider>();
+                if (col != null) col.enabled = false;
+                tempPrimitive.SetActive(false);
+                Destroy(tempPrimitive);
+            }
+            return cachedCubeMesh;
+        }
+
         private void EnsureVisuals()
         {
             // Eğer nesne üzerinde Renderer yoksa otomatik altın kristal/shard görseli oluştur
@@ -96,10 +116,8 @@ namespace HUMAN.Enemy
                 var filter = gameObject.GetComponent<MeshFilter>();
                 if (filter == null) filter = gameObject.AddComponent<MeshFilter>();
 
-                // Küçük elmas/kristal küp şeklinde primitive
-                GameObject tempPrimitive = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                filter.sharedMesh = tempPrimitive.GetComponent<MeshFilter>().sharedMesh;
-                DestroyImmediate(tempPrimitive);
+                // Fizik callback'leri sırasında DestroyImmediate hatasını önleyen paylaşımlı küp mesh
+                filter.sharedMesh = GetCubeMesh();
 
                 meshRenderer = gameObject.AddComponent<MeshRenderer>();
                 transform.localScale = new Vector3(0.18f, 0.28f, 0.18f);
