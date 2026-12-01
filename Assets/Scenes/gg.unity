@@ -969,6 +969,11 @@ SkinnedMeshRenderer:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 0.5, y: 0.5, z: 0.5}
   m_DirtyAABB: 0
+--- !u!95 &1140851853 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 7269342853772354000, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+  m_PrefabInstance: {fileID: 1249429568}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1171583552
 GameObject:
   m_ObjectHideFlags: 0
@@ -1336,6 +1341,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6343340811425154607, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: baseRun
+      value: 
+      objectReference: {fileID: 8287080308647064654, guid: 7ec89878a1ba39742bd5b721de2bea11, type: 3}
+    - target: {fileID: 6343340811425154607, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: animator
+      value: 
+      objectReference: {fileID: 1140851853}
+    - target: {fileID: 6343340811425154607, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: baseSprint
+      value: 
+      objectReference: {fileID: 5544626550522170664, guid: 7ec89878a1ba39742bd5b721de2bea11, type: 3}
+    - target: {fileID: 6343340811425154607, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: baseIdleLeft
+      value: 
+      objectReference: {fileID: -1490834058512520683, guid: 7ec89878a1ba39742bd5b721de2bea11, type: 3}
+    - target: {fileID: 6343340811425154607, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: baseIdleRight
+      value: 
+      objectReference: {fileID: 4826819168657222022, guid: 7ec89878a1ba39742bd5b721de2bea11, type: 3}
     - target: {fileID: 7518222703498653027, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
       propertyPath: m_Name
       value: real player

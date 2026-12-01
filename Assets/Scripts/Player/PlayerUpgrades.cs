@@ -28,10 +28,11 @@ public class PlayerUpgrades : MonoBehaviour
         previousPart.gameObject.SetActive(false);
 
 
-        animationSwitch.EquipAnimations(abilityList[index]);
+        
         legUpgrade = abilityList[index];
         Transform newPart = playerModel.Find(legUpgrade.abilityName.Trim());
         newPart.gameObject.SetActive(true);
+        animationSwitch.EquipAnimations(abilityList[index]);
     }
     public void BackEquip(int index)
     {
