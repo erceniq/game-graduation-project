@@ -38,7 +38,7 @@ public class PlayerEnergy : MonoBehaviour
     private void Start()
     {
         autoEnergyGain= normalEnergyGain;
-        ENBar.gameObject.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", 0.0f);
+        ENBar.gameObject.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", 1.0f);
 
 
     }
@@ -126,9 +126,14 @@ public class PlayerEnergy : MonoBehaviour
         {
             energyText.text = $"Energy: {currentEnergy:F1} / {maxEnergy}";
             // Deðerin 0 ile 1 arasýnda olduðunu varsayarsak (örneðin 0.5f)
-            float fillAmount = Mathf.InverseLerp(0, maxEnergy, currentEnergy);
-            ENBar.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", fillAmount);
-
+            if (ENBar != null)
+            {
+                float fillAmount = Mathf.InverseLerp(0, maxEnergy, currentEnergy);
+                if (ENBar.GetComponent<SkinnedMeshRenderer>().materials[1] != null)
+                {
+                    ENBar.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", fillAmount);
+                }
+            }
         }
     }
 

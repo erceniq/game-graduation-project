@@ -147,40 +147,41 @@ public class PlayerGun : MonoBehaviour
     private void GunCheck()
     {
 
-        
 
 
-        if (inputHandler.gunShooting&& Time.time >= fireTimer)
+
+        if (inputHandler.gunShooting && Time.time >= fireTimer)
         {
             Debug.Log("Ýki atýþ arasý geçen süre: " + (Time.time - lastShotTime) + " sn");
-            lastShotTime = Time.time; 
+            lastShotTime = Time.time;
 
 
             playerEnergy.GunEnergyUsage(guns.gunEnergyDrain);
             audioSource.PlayOneShot(guns.gunSound);
 
-            currentGunPenaltyTime = Time.time+guns.gunMovementPenaltyTimer;
+            currentGunPenaltyTime = Time.time + guns.gunMovementPenaltyTimer;
 
             switch (guns.gunType)
             {
 
 
                 case GunType.Automatic:
-                    
+
                     float randomRangeY = UnityEngine.Random.Range(-guns.gunSpread, guns.gunSpread);
                     Vector3 direction = gunTip.forward + new Vector3(0, randomRangeY, 0);
 
 
                     RaycastHit hit;
-                    if (Physics.Raycast(gunTip.position, direction, out hit, guns.gunRange)) {
+                    if (Physics.Raycast(gunTip.position, direction, out hit, guns.gunRange))
+                    {
 
 
-                        
+
                         float hitDistance = Vector3.Distance(gunTip.position, hit.point);
                         TextMeshPro damageTextEffect = Instantiate(damageText, hit.point + Vector3.up * 0.3f, Quaternion.identity);
-                        float gunDamageFinal = Mathf.RoundToInt(guns.gunDamage - (guns.gunDamage * ((0f + hitDistance) / (guns.gunRange*2f))));
-                        float fontSize = Mathf.Clamp(gunDamageFinal*3f, 4f, 20f);
-                        damageTextEffect.fontSize= fontSize*textMultiplier ;
+                        float gunDamageFinal = Mathf.RoundToInt(guns.gunDamage - (guns.gunDamage * ((0f + hitDistance) / (guns.gunRange * 2f))));
+                        float fontSize = Mathf.Clamp(gunDamageFinal * 3f, 4f, 20f);
+                        damageTextEffect.fontSize = fontSize * textMultiplier;
                         damageTextEffect.text = gunDamageFinal.ToString();
 
 
@@ -188,9 +189,9 @@ public class PlayerGun : MonoBehaviour
                         TrailRenderer trail = Instantiate(bulletTrailPrefab, gunTip.position, Quaternion.identity);
                         StartCoroutine(SpawnTrail(trail, hit.point));
                         Renderer hitRenderer = hit.collider.GetComponent<Renderer>();
-                        ParticleSystem spawnedParticle=Instantiate(guns.gunParticle, hit.point, Quaternion.LookRotation(-direction));
+                        ParticleSystem spawnedParticle = Instantiate(guns.gunParticle, hit.point, Quaternion.LookRotation(-direction));
                         ParticleSystemRenderer psRenderer = spawnedParticle.GetComponent<ParticleSystemRenderer>();
-                        if (psRenderer != null)
+                        if (psRenderer != null && hitRenderer != null)
                         {
                             psRenderer.sharedMaterial = hitRenderer.sharedMaterial;
                         }
@@ -203,7 +204,7 @@ public class PlayerGun : MonoBehaviour
                     }
 
 
-                        break;
+                    break;
                 case GunType.Shotgun:
 
                     for (int i = 0; i < guns.gunProjectileNumber; i++)
@@ -219,7 +220,7 @@ public class PlayerGun : MonoBehaviour
                             TextMeshPro damageTextEffect = Instantiate(damageText, hit2.point + Vector3.up * 0.3f, Quaternion.identity);
                             float gunDamageFinal = Mathf.RoundToInt(guns.gunDamage - (guns.gunDamage * ((0f + hitDistance) / guns.gunRange)));
                             float fontSize = Mathf.Clamp(gunDamageFinal * 3f, 4f, 20f);
-                            damageTextEffect.fontSize = fontSize*textMultiplier;
+                            damageTextEffect.fontSize = fontSize * textMultiplier;
                             damageTextEffect.text = gunDamageFinal.ToString();
 
 
@@ -229,7 +230,7 @@ public class PlayerGun : MonoBehaviour
                             Renderer hitRenderer2 = hit2.collider.GetComponent<Renderer>();
                             ParticleSystem spawnedParticle2 = Instantiate(guns.gunParticle, hit2.point, Quaternion.LookRotation(-direction2));
                             ParticleSystemRenderer psRenderer2 = spawnedParticle2.GetComponent<ParticleSystemRenderer>();
-                            if (psRenderer2 != null)
+                            if (psRenderer2 != null && hitRenderer2 != null)
                             {
                                 psRenderer2.sharedMaterial = hitRenderer2.sharedMaterial;
                             }
@@ -248,22 +249,18 @@ public class PlayerGun : MonoBehaviour
                 case GunType.Plasma:
 
                     Vector3 direction3 = gunTip.forward;
-                    GameObject bullet = Instantiate(bulletPrefab,gunTip.position,Quaternion.identity);
+                    GameObject bullet = Instantiate(bulletPrefab, gunTip.position, Quaternion.identity);
                     PlasmaBullet plasmaBullet = bullet.GetComponent<PlasmaBullet>();
 
                     plasmaBullet.Shoot(direction3);
 
-                        break;
-            }       
+                    break;
+            }
 
-            fireTimer = Time.time +( 1f / currentfireRate);
+            fireTimer = Time.time + (1f / currentfireRate);
 
         }
 
-
-
-           
-        
     }
     private IEnumerator SpawnTrail(TrailRenderer trail, Vector3 targetPoint)
     {
