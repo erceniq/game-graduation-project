@@ -80,21 +80,40 @@ public class PlayerGun : MonoBehaviour
         Aim();
     }
 
+    private bool TryGetMouseWorldOnPlane(float zPlane, out Vector3 worldPoint)
+    {
+        worldPoint = Vector3.zero;
+        if (Camera.main == null || Mouse.current == null) return false;
+
+        Vector2 screenPos = Mouse.current.position.ReadValue();
+        Ray ray = Camera.main.ScreenPointToRay(new Vector3(screenPos.x, screenPos.y, 0f));
+        Plane aimPlane = new Plane(Vector3.forward, new Vector3(0f, 0f, zPlane));
+        if (aimPlane.Raycast(ray, out float enter) && enter > 0f)
+        {
+            worldPoint = ray.GetPoint(enter);
+            worldPoint.z = zPlane;
+            return true;
+        }
+
+        return false;
+    }
+
     private void Aim()
     {
         if (UIManager.Instance != null && UIManager.Instance.currentGameState == GameState.UI) return;
         if (Camera.main == null || Mouse.current == null || shoulderPivot == null || elbowPivot == null) return;
 
-        Vector3 mousePosition = Mouse.current.position.ReadValue();
-        mousePosition.z = Camera.main.WorldToScreenPoint(shoulderPivot.position).z;
-        Vector3 mouseWorldPosition = Camera.main.ScreenToWorldPoint(mousePosition);
+        if (!TryGetMouseWorldOnPlane(shoulderPivot.position.z, out Vector3 mouseWorldPosition)) return;
 
         Vector3 direction = mouseWorldPosition - shoulderPivot.position;
+        direction.z = 0f;
+        if (direction.sqrMagnitude < 0.0001f) return;
+
         float radian = Mathf.Atan2(direction.y, direction.x);
         float angle = radian * Mathf.Rad2Deg;
 
-        bool facingRight = transform.rotation.y > 0f;
-        float outwardBend = facingRight ? -25f : 25f;
+        // Quaternion cift-ortu (double-cover) kaynakli yanlis yon hatasini onlemek icin transform.forward.x kullan
+        bool facingRight = transform.forward.x >= 0f;
 
         float shoulderBendingMultiplier = Mathf.Pow(Mathf.Sin(radian), 2);
         float elbowBendingMultiplier = Mathf.Pow(Mathf.Cos(radian), 2);
@@ -151,14 +170,34 @@ public class PlayerGun : MonoBehaviour
         fireOrigin = gunTip != null ? gunTip.position : (transform.position + Vector3.up * 0.5f);
         fireOrigin.z = zPlane;
 
-        // Atis yonunun Z bilesenini sifirlayarak merminin dusmanin onunden/arkasindan teget gecmesini onle
-        baseDirection = gunTip != null ? gunTip.forward : transform.forward;
-        baseDirection.z = 0f;
-        if (baseDirection.sqrMagnitude < 0.0001f)
+        // LateUpdate gecikmesi veya kol bukulmesi nedeniyle merminin arkaya gitmesini onlemek icin
+        // dogrudan Z=zPlane uzerindeki imlec hedefine yonlen
+        if (TryGetMouseWorldOnPlane(zPlane, out Vector3 cursorWorld))
         {
-            baseDirection = new Vector3(transform.forward.x >= 0f ? 1f : -1f, 0f, 0f);
+            Vector3 toCursor = cursorWorld - fireOrigin;
+            toCursor.z = 0f;
+            if (toCursor.sqrMagnitude > 0.04f)
+            {
+                baseDirection = toCursor.normalized;
+                return;
+            }
+
+            if (shoulderPivot != null)
+            {
+                Vector3 shoulderPos = shoulderPivot.position;
+                shoulderPos.z = zPlane;
+                Vector3 fromShoulder = cursorWorld - shoulderPos;
+                fromShoulder.z = 0f;
+                if (fromShoulder.sqrMagnitude > 0.01f)
+                {
+                    baseDirection = fromShoulder.normalized;
+                    return;
+                }
+            }
         }
-        baseDirection.Normalize();
+
+        // Fallback (imlec yoksa): karakterin baktigi yone dogru Z = 0 duzleminde ates et
+        baseDirection = new Vector3(transform.forward.x >= 0f ? 1f : -1f, 0f, 0f);
     }
 
     private bool RaycastIgnoringOwner(Vector3 origin, Vector3 direction, float range, out RaycastHit bestHit)

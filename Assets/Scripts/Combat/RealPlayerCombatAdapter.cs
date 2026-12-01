@@ -498,7 +498,11 @@ namespace HUMAN.Combat
                 pushDir = -FacingDirection;
             }
 
-            ApplyKnockback(pushDir, hitKnockbackForce);
+            float appliedKnockback = damage.OverrideKnockback ? damage.KnockbackForce : hitKnockbackForce;
+            if (appliedKnockback > 0.01f)
+            {
+                ApplyKnockback(pushDir, appliedKnockback);
+            }
 
             if (CombatFeedbackController.HasInstance)
             {

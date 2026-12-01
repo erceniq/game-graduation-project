@@ -6577,7 +6577,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 3
-  m_Size: {x: 1.1, y: 1.1, z: 1.35}
+  m_Size: {x: 1.45, y: 1.45, z: 1.65}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &3432371095939242914
 MonoBehaviour:
@@ -6594,6 +6594,8 @@ MonoBehaviour:
   damageAmount: 20
   poiseDamageAmount: 15
   isParryable: 1
+  overrideKnockback: 0
+  knockbackForce: 0
   ownerRoot: {fileID: 0}
   targetLayers:
     serializedVersion: 2
@@ -7329,6 +7331,14 @@ MonoBehaviour:
   combo3Telegraph: 0.7
   combo3Active: 0.28
   combo3Recovery: 0.6
+  combo1Knockback: 0.85
+  combo2Knockback: 1.05
+  combo3FinisherKnockback: 6.5
+  combo1LungeSpeed: 4
+  combo2LungeSpeed: 4.2
+  combo3LungeSpeed: 4.8
+  comboLungeDuration: 0.18
+  lungeWallCheckDistance: 0.65
   parryChance: 0.35
   parryCooldown: 3.5
   parryStanceDuration: 0.65

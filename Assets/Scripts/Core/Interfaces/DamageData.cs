@@ -16,8 +16,10 @@ namespace HUMAN.Core
         public GameObject Instigator;
         public bool IsParryable;
         public bool IgnoresInvulnerability;
+        public bool OverrideKnockback;
+        public float KnockbackForce;
 
-        public DamageData(float amount, float poiseDamage = 10f, GameObject instigator = null, bool isParryable = true)
+        public DamageData(float amount, float poiseDamage = 10f, GameObject instigator = null, bool isParryable = true, bool overrideKnockback = false, float knockbackForce = 0f)
         {
             Amount = amount;
             PoiseDamage = poiseDamage;
@@ -26,6 +28,8 @@ namespace HUMAN.Core
             Instigator = instigator;
             IsParryable = isParryable;
             IgnoresInvulnerability = false;
+            OverrideKnockback = overrideKnockback;
+            KnockbackForce = knockbackForce;
         }
     }
 }

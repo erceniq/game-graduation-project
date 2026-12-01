@@ -248,6 +248,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputHandler
   interacted: 0
   gunShooting: 0
+  pressed1: 0
+  pressed2: 0
+  pressed3: 0
+  pressed4: 0
 --- !u!114 &6754239960978640137
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -261,10 +265,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   currentState: 1
+  guns: {fileID: 0}
   playerCamera: {fileID: 0}
   ground:
     serializedVersion: 2
     m_Bits: 64
+  canMove: 1
   moveSpeedMax: 10
   speedMultiplier: 1
   airSpeedMax: 7
@@ -287,6 +293,7 @@ MonoBehaviour:
   isSprinting: 0
   doubleJump: {fileID: 11400000, guid: 8168cbe2913817d47b124d528f5d6098, type: 2}
   sprint: {fileID: 11400000, guid: 6dab84eaf9e9fc94d80187af8416f4fe, type: 2}
+  sst: {fileID: 0}
 --- !u!114 &8525051528495406183
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -305,9 +312,11 @@ MonoBehaviour:
   currentEnergy: 100
   autoEnergyGain: 5
   normalEnergyGain: 5
+  energyRegenDelay: 1.2
   currentEnergyLevel: 0
   sprint: {fileID: 11400000, guid: 6dab84eaf9e9fc94d80187af8416f4fe, type: 2}
   energyText: {fileID: 2519771304433398342}
+  ENBar: {fileID: 0}
   playerMovement: {fileID: 6754239960978640137}
 --- !u!1 &4711902711199657015
 GameObject:
@@ -494,8 +503,17 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 0
+  shoulderPivot: {fileID: 0}
+  elbowPivot: {fileID: 0}
+  bulletPrefab: {fileID: 0}
   gunTip: {fileID: 0}
   guns: {fileID: 0}
+  isSlowed: 0
+  gunsList: []
+  bulletTrailPrefab: {fileID: 0}
+  trailSpeed: 150
+  damageText: {fileID: 0}
+  textMultiplier: 1
 --- !u!1 &8288007799969829036
 GameObject:
   m_ObjectHideFlags: 0
@@ -682,12 +700,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96

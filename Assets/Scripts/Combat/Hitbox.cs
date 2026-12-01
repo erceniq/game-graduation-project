@@ -21,6 +21,12 @@ namespace HUMAN.Combat
         [Tooltip("Bu vuruş parry ile savuşturulabilir mi?")]
         [SerializeField] private bool isParryable = true;
 
+        [Tooltip("Aktifse hedefe uygulanacak yatay geri itme kuvveti aşağıdaki değerle ezilir")]
+        [SerializeField] private bool overrideKnockback = false;
+
+        [Tooltip("Özel yatay geri itme (knockback) kuvveti (Ara kombolarda düşük, bitirici vuruşta yüksek)")]
+        [SerializeField] private float knockbackForce = 0f;
+
         [Header("Target Filtering")]
         [Tooltip("Saldırıyı başlatan sahip (Kendi kendini vurmayı önler)")]
         [SerializeField] private GameObject ownerRoot;
@@ -42,7 +48,7 @@ namespace HUMAN.Combat
         [SerializeField] private bool requireTargetInFront = true;
 
         private Collider hitboxCollider;
-        private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
+        private readonly HashSet<GameObject> hitTargetRoots = new HashSet<GameObject>();
         private bool isHitboxActive = false;
 
         public bool IsHitboxActive => isHitboxActive;
@@ -67,11 +73,12 @@ namespace HUMAN.Combat
         {
             damageAmount = damage;
             poiseDamageAmount = poiseDamage;
+            overrideKnockback = false;
         }
 
         public void ActivateHitbox()
         {
-            hitTargets.Clear();
+            hitTargetRoots.Clear();
             isHitboxActive = true;
             if (hitboxCollider != null) hitboxCollider.enabled = true;
         }
@@ -80,7 +87,7 @@ namespace HUMAN.Combat
         {
             isHitboxActive = false;
             if (hitboxCollider != null) hitboxCollider.enabled = false;
-            hitTargets.Clear();
+            hitTargetRoots.Clear();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -116,9 +123,16 @@ namespace HUMAN.Combat
             }
 
             var damageable = other.GetComponent<IDamageable>();
-            if (damageable != null && !hitTargets.Contains(damageable))
+            if (damageable != null)
             {
-                hitTargets.Add(damageable);
+                GameObject targetKey = other.transform.root != null ? other.transform.root.gameObject : other.gameObject;
+                if (damageable is Hurtbox hurtbox && hurtbox.Owner != null)
+                {
+                    targetKey = hurtbox.Owner;
+                }
+
+                if (hitTargetRoots.Contains(targetKey)) return;
+                hitTargetRoots.Add(targetKey);
 
                 // Savuşturma (Parry) kontrolü
                 var parryable = other.GetComponent<IParryable>();
@@ -136,7 +150,9 @@ namespace HUMAN.Combat
                     HitPoint = other.ClosestPoint(transform.position),
                     HitDirection = hitDirection,
                     Instigator = ownerRoot,
-                    IsParryable = isParryable
+                    IsParryable = isParryable,
+                    OverrideKnockback = overrideKnockback,
+                    KnockbackForce = knockbackForce
                 };
 
                 if (parryable != null && isParryable && parryable.TryParry(damage))
@@ -164,11 +180,20 @@ namespace HUMAN.Combat
             DeactivateHitbox();
         }
 
-        public void SetDamage(float amount, float poise = 15f, bool parryable = true)
+        public void SetDamage(float amount, float poise = 15f, bool parryable = true, float customKnockback = -1f)
         {
             damageAmount = amount;
             poiseDamageAmount = poise;
             isParryable = parryable;
+            if (customKnockback >= 0f)
+            {
+                overrideKnockback = true;
+                knockbackForce = customKnockback;
+            }
+            else
+            {
+                overrideKnockback = false;
+            }
         }
     }
 }

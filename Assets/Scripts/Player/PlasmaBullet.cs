@@ -9,6 +9,7 @@ public class PlasmaBullet : MonoBehaviour
     public float bulletSpeed = 30f;
     public float maxLifetime = 5f;
     public float sweepRadius = 0.30f;
+    public int maxBounces = 5;
 
     private Rigidbody rb;
     private GameObject ownerRoot;
@@ -17,9 +18,16 @@ public class PlasmaBullet : MonoBehaviour
     private float zLock = 0f;
     private bool hasDealtDamage = false;
     private Vector3 lastPosition;
+    private Vector3 travelDirection = Vector3.right;
     private bool hasShot = false;
+    private int bounceCount = 0;
+    private float lastBounceTime = -10f;
+    private Collider lastBounceCollider;
+    private int reflectiveLayerIndex = -1;
 
     public bool HasDealtDamage => hasDealtDamage;
+    public int BounceCount => bounceCount;
+    public Vector3 TravelDirection => travelDirection;
 
     public void Shoot(Vector3 direction)
     {
@@ -33,6 +41,10 @@ public class PlasmaBullet : MonoBehaviour
         damageAmount = Mathf.Max(1f, damage);
         poiseDamageAmount = Mathf.Max(0f, poiseDamage);
         hasDealtDamage = false;
+        bounceCount = 0;
+        lastBounceTime = -10f;
+        lastBounceCollider = null;
+        reflectiveLayerIndex = LayerMask.NameToLayer("Reflective");
 
         // 2.5D duzlem hizalamasi (Z = 0 / dusmanlarla ayni duzlem)
         zLock = owner != null ? owner.transform.position.z : 0f;
@@ -48,6 +60,7 @@ public class PlasmaBullet : MonoBehaviour
             direction = (owner != null && owner.transform.forward.x < 0f) ? Vector3.left : Vector3.right;
         }
         direction.Normalize();
+        travelDirection = direction;
 
         // Oyuncunun kendi collider ve hurtbox'larini yoksay
         if (ownerRoot != null)
@@ -65,18 +78,92 @@ public class PlasmaBullet : MonoBehaviour
             }
         }
 
-        transform.up = direction;
+        transform.up = travelDirection;
 
         if (rb != null)
         {
             rb.useGravity = false;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             rb.constraints = RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
-            rb.linearVelocity = direction * bulletSpeed;
+            rb.linearVelocity = travelDirection * bulletSpeed;
         }
 
         hasShot = true;
         Destroy(gameObject, maxLifetime);
+    }
+
+    private bool IsReflective(Collider col)
+    {
+        if (col == null) return false;
+        if (reflectiveLayerIndex < 0)
+        {
+            reflectiveLayerIndex = LayerMask.NameToLayer("Reflective");
+        }
+
+        if (col.CompareTag("Reflective")) return true;
+        if (reflectiveLayerIndex >= 0 && col.gameObject.layer == reflectiveLayerIndex) return true;
+
+        Transform parent = col.transform.parent;
+        if (parent != null)
+        {
+            if (parent.CompareTag("Reflective")) return true;
+            if (reflectiveLayerIndex >= 0 && parent.gameObject.layer == reflectiveLayerIndex) return true;
+        }
+
+        return false;
+    }
+
+    private bool TryReflect(Collider col, Vector3 hitPoint, Vector3 surfaceNormal)
+    {
+        if (col == lastBounceCollider && (Time.time - lastBounceTime) < 0.06f)
+        {
+            return true;
+        }
+
+        surfaceNormal.z = 0f;
+        if (surfaceNormal.sqrMagnitude < 0.0001f)
+        {
+            return true;
+        }
+        surfaceNormal.Normalize();
+
+        // Mermi yuzeyden zaten uzaklasiyorsa tekrar yansitma (duvar icinde ping-pong hatasini onler)
+        if (Vector3.Dot(travelDirection, surfaceNormal) >= -0.001f)
+        {
+            return true;
+        }
+
+        if (bounceCount >= maxBounces)
+        {
+            DespawnBullet();
+            return false;
+        }
+
+        Vector3 reflectDirection = Vector3.Reflect(travelDirection, surfaceNormal);
+        reflectDirection.z = 0f;
+        if (reflectDirection.sqrMagnitude < 0.0001f)
+        {
+            reflectDirection = -travelDirection;
+        }
+        reflectDirection.Normalize();
+
+        bounceCount++;
+        lastBounceTime = Time.time;
+        lastBounceCollider = col;
+        travelDirection = reflectDirection;
+        transform.up = reflectDirection;
+
+        // Mermi collider yaricapindan (0.12m) guvenli mesafe kadar disari cikar
+        Vector3 safePos = new Vector3(hitPoint.x, hitPoint.y, zLock) + surfaceNormal * 0.22f;
+        transform.position = safePos;
+        lastPosition = safePos;
+
+        if (rb != null)
+        {
+            rb.linearVelocity = reflectDirection * bulletSpeed;
+        }
+
+        return true;
     }
 
     private void FixedUpdate()
@@ -91,19 +178,44 @@ public class PlasmaBullet : MonoBehaviour
             transform.position = currentPos;
         }
 
-        if (rb != null && Mathf.Abs(rb.linearVelocity.z) > 0.0005f)
+        if (rb != null)
         {
             Vector3 vel = rb.linearVelocity;
-            vel.z = 0f;
-            rb.linearVelocity = vel;
+            if (Mathf.Abs(vel.z) > 0.0005f || vel.sqrMagnitude < (bulletSpeed * bulletSpeed * 0.25f))
+            {
+                rb.linearVelocity = travelDirection * bulletSpeed;
+            }
         }
 
-        // Anti-tunneling taramasi: Hizli merminin tek karede dusman Trigger/Hurtbox veya ince collider icinden atlamasini onler
         Vector3 step = currentPos - lastPosition;
         float dist = step.magnitude;
         if (dist > 0.01f)
         {
-            RaycastHit[] hits = Physics.SphereCastAll(lastPosition, sweepRadius, step / dist, dist, ~0, QueryTriggerInteraction.Collide);
+            Vector3 castDir = step / dist;
+
+            // 1. Ince yansitici duvarlar icin kesin merkez Raycast (SphereCast geri sekme hatasi olmadan)
+            RaycastHit[] rayHits = Physics.RaycastAll(lastPosition, castDir, dist + 0.14f, ~0, QueryTriggerInteraction.Collide);
+            if (rayHits != null && rayHits.Length > 0)
+            {
+                Array.Sort(rayHits, (a, b) => a.distance.CompareTo(b.distance));
+                for (int i = 0; i < rayHits.Length; i++)
+                {
+                    Collider col = rayHits[i].collider;
+                    if (col == null) continue;
+                    if (col.transform.IsChildOf(transform)) continue;
+                    if (ownerRoot != null && col.transform.IsChildOf(ownerRoot.transform)) continue;
+
+                    if (IsReflective(col))
+                    {
+                        TryReflect(col, rayHits[i].point, rayHits[i].normal);
+                        return;
+                    }
+                    break;
+                }
+            }
+
+            // 2. Anti-tunneling taramasi: Hizli merminin tek karede dusman Trigger/Hurtbox icinden atlamasini onler
+            RaycastHit[] hits = Physics.SphereCastAll(lastPosition, sweepRadius, castDir, dist, ~0, QueryTriggerInteraction.Collide);
             if (hits != null && hits.Length > 0)
             {
                 Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
@@ -133,30 +245,16 @@ public class PlasmaBullet : MonoBehaviour
         if (collision == null || collision.collider == null) return;
         if (ownerRoot != null && collision.collider.transform.IsChildOf(ownerRoot.transform)) return;
 
-        if (collision.collider.CompareTag("Reflective"))
+        if (IsReflective(collision.collider))
         {
-            if (collision.contactCount > 0)
-            {
-                Vector3 normal = collision.GetContact(0).normal;
-                normal.z = 0f;
-                if (normal.sqrMagnitude < 0.0001f) normal = -transform.up;
-                normal.Normalize();
-
-                Vector3 reflectDirection = Vector3.Reflect(transform.up, normal);
-                reflectDirection.z = 0f;
-                reflectDirection.Normalize();
-
-                transform.up = reflectDirection;
-                if (rb != null)
-                {
-                    rb.linearVelocity = reflectDirection * bulletSpeed;
-                }
-            }
+            Vector3 hitPoint = collision.contactCount > 0 ? collision.GetContact(0).point : transform.position;
+            Vector3 normal = collision.contactCount > 0 ? collision.GetContact(0).normal : -travelDirection;
+            TryReflect(collision.collider, hitPoint, normal);
             return;
         }
 
-        Vector3 hitPoint = collision.contactCount > 0 ? collision.GetContact(0).point : transform.position;
-        TryDamageCollider(collision.collider, hitPoint);
+        Vector3 impactPoint = collision.contactCount > 0 ? collision.GetContact(0).point : transform.position;
+        TryDamageCollider(collision.collider, impactPoint);
         DespawnBullet();
     }
 
@@ -164,6 +262,26 @@ public class PlasmaBullet : MonoBehaviour
     {
         if (other == null) return;
         if (ownerRoot != null && other.transform.IsChildOf(ownerRoot.transform)) return;
+
+        if (IsReflective(other))
+        {
+            Vector3 closest = other.ClosestPoint(transform.position);
+            Vector3 normal = transform.position - closest;
+            if (normal.sqrMagnitude < 0.0001f)
+            {
+                if (Physics.Raycast(lastPosition, travelDirection, out RaycastHit rayHit, 2f, ~0, QueryTriggerInteraction.Collide) && rayHit.collider == other)
+                {
+                    closest = rayHit.point;
+                    normal = rayHit.normal;
+                }
+                else
+                {
+                    normal = -travelDirection;
+                }
+            }
+            TryReflect(other, closest, normal);
+            return;
+        }
 
         IDamageable damageable = other.GetComponent<IDamageable>() ?? other.GetComponentInParent<IDamageable>();
         if (damageable != null && damageable.IsAlive)

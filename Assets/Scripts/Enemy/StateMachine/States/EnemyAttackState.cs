@@ -68,7 +68,7 @@ namespace HUMAN.Enemy.StateMachine.States
 
             if (brain.WeaponHitbox != null)
             {
-                brain.WeaponHitbox.SetDamage(25f, 25f, parryable: true);
+                brain.WeaponHitbox.SetDamage(25f, 25f, parryable: true, customKnockback: brain.Combo3FinisherKnockback);
             }
 
             brain.LookAtTarget();
@@ -81,12 +81,13 @@ namespace HUMAN.Enemy.StateMachine.States
             currentPhase = AttackPhase.Telegraph;
 
             brain.GetComboTimers(step, out float telegraph, out _, out _, out float dmg, out float poiseDmg);
+            brain.GetComboHitProfile(step, out float knockbackForce, out _);
             phaseTimer = telegraph;
 
-            // Silah hasarını kombo adımına göre güncelle
+            // Silah hasarını ve kademeli geri itme kuvvetini kombo adımına göre güncelle
             if (brain.WeaponHitbox != null)
             {
-                brain.WeaponHitbox.SetDamage(dmg, poiseDmg);
+                brain.WeaponHitbox.SetDamage(dmg, poiseDmg, parryable: true, customKnockback: knockbackForce);
             }
 
             // Düşmanın her kombo vuruşunun başında hedefe dönmesi
@@ -103,14 +104,19 @@ namespace HUMAN.Enemy.StateMachine.States
             switch (currentPhase)
             {
                 case AttackPhase.Telegraph:
-                    brain.LookAtTarget();
+                    if (!brain.IsTargetActivelyEscaping())
+                    {
+                        brain.LookAtTarget();
+                    }
                     if (phaseTimer <= 0f)
                     {
-                        // Active aşamasına geç, Hitbox'ı etkinleştir
+                        // Active aşamasına geç, ileri atılımı ve Hitbox'ı etkinleştir
                         currentPhase = AttackPhase.Active;
                         brain.GetComboTimers(currentComboStep, out _, out float active, out _, out _, out _);
+                        brain.GetComboHitProfile(currentComboStep, out _, out float lungeSpeed);
                         phaseTimer = active;
 
+                        brain.StartAttackLunge(lungeSpeed, brain.ComboLungeDuration);
                         brain.NotifyAttackActive(true);
                         if (brain.WeaponHitbox != null)
                         {
@@ -122,11 +128,12 @@ namespace HUMAN.Enemy.StateMachine.States
                 case AttackPhase.Active:
                     if (phaseTimer <= 0f)
                     {
-                        // Recovery aşamasına geç, Hitbox'ı kapat
+                        // Recovery aşamasına geç, ileri atılımı ve Hitbox'ı kapat
                         currentPhase = AttackPhase.Recovery;
                         brain.GetComboTimers(currentComboStep, out _, out _, out float recovery, out _, out _);
                         phaseTimer = recovery;
 
+                        brain.StopAttackLunge();
                         brain.NotifyAttackActive(false);
                         if (brain.WeaponHitbox != null)
                         {
@@ -136,6 +143,10 @@ namespace HUMAN.Enemy.StateMachine.States
                     break;
 
                 case AttackPhase.Recovery:
+                    if (!brain.IsTargetActivelyEscaping())
+                    {
+                        brain.LookAtTarget();
+                    }
                     if (phaseTimer <= 0f)
                     {
                         CheckComboProgression();
@@ -160,10 +171,16 @@ namespace HUMAN.Enemy.StateMachine.States
                 return;
             }
 
+            bool playerEscaping = brain.IsTargetActivelyEscaping();
+            if (!playerEscaping)
+            {
+                brain.LookAtTarget();
+            }
+
             float hDist = brain.GetHorizontalDistanceToTarget();
 
-            // Kombo adımı tamamlanmadıysa (1. veya 2. vuruş) ve oyuncu hala gerçek yakın menzildeyse 3. vuruşa kadar devam et
-            if (currentComboStep < brain.MaxComboHits && hDist <= brain.AttackRadius * 1.05f && brain.IsTargetInFront())
+            // Kombo adımı tamamlanmadıysa (1. veya 2. vuruş) ve oyuncu hala yakın menzildeyse 3. vuruşa kadar devam et
+            if (currentComboStep < brain.MaxComboHits && hDist <= brain.AttackRadius * 1.15f && brain.IsTargetInFront())
             {
                 StartComboStep(currentComboStep + 1);
             }
@@ -185,6 +202,7 @@ namespace HUMAN.Enemy.StateMachine.States
         public override void Exit()
         {
             currentComboStep = 1;
+            brain.StopAttackLunge();
             brain.NotifyAttackActive(false);
             if (brain.WeaponHitbox != null)
             {

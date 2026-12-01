@@ -76,6 +76,24 @@ namespace HUMAN.Enemy
         [SerializeField] private float combo3Active = 0.28f;
         [SerializeField] private float combo3Recovery = 0.60f;
 
+        [Header("Combo Lunge & Graduated Knockback")]
+        [Tooltip("1. ara kombo vuruşunun oyuncuya uyguladığı minimum yatay geri itme")]
+        [SerializeField] private float combo1Knockback = 0.85f;
+        [Tooltip("2. ara kombo vuruşunun oyuncuya uyguladığı minimum yatay geri itme")]
+        [SerializeField] private float combo2Knockback = 1.05f;
+        [Tooltip("3. bitirici (finisher) vuruşunun oyuncuya uyguladığı güçlü yatay geri itme")]
+        [SerializeField] private float combo3FinisherKnockback = 6.50f;
+        [Tooltip("1. kombo aktif vuruş başlangıcında ileri atılım hızı")]
+        [SerializeField] private float combo1LungeSpeed = 4.00f;
+        [Tooltip("2. kombo aktif vuruş başlangıcında ileri atılım hızı")]
+        [SerializeField] private float combo2LungeSpeed = 4.20f;
+        [Tooltip("3. kombo aktif vuruş başlangıcında ileri atılım hızı")]
+        [SerializeField] private float combo3LungeSpeed = 4.80f;
+        [Tooltip("Her kombo adımındaki kontrollü ileri atılım süresi (sn)")]
+        [SerializeField] private float comboLungeDuration = 0.18f;
+        [Tooltip("İleri atılım sırasında duvar kontrolü için ışın mesafesi")]
+        [SerializeField] private float lungeWallCheckDistance = 0.65f;
+
         [Header("Parry & Riposte Settings")]
         [Tooltip("Düşmanın gelen oyuncu saldırısını savuşturma olasılığı (0-1)")]
         [SerializeField] private float parryChance = 0.35f;
@@ -101,6 +119,10 @@ namespace HUMAN.Enemy
         private bool isParryStanceActive = false;
         private LeftRightJump cachedPlayerMovement;
         private RealPlayerCombatAdapter cachedPlayerCombatAdapter;
+        private PlayerMovement cachedNewPlayerMovement;
+        private CharacterController cachedPlayerController;
+        private float lungeVelocityX = 0f;
+        private float lungeTimer = 0f;
         public Vector3 LastHitDirection { get; private set; } = Vector3.left;
 
         // FSM
@@ -142,7 +164,28 @@ namespace HUMAN.Enemy
         public float ParryCooldown => parryCooldown;
         public float ParryStanceDuration => parryStanceDuration;
         public bool IsParryStanceActive => isParryStanceActive;
+        public float ComboLungeDuration => comboLungeDuration;
+        public float Combo3FinisherKnockback => combo3FinisherKnockback;
         public void SetParryStanceActive(bool active) => isParryStanceActive = active;
+
+        public void GetComboHitProfile(int step, out float knockbackForce, out float lungeSpeed)
+        {
+            switch (step)
+            {
+                case 2:
+                    knockbackForce = combo2Knockback;
+                    lungeSpeed = combo2LungeSpeed;
+                    break;
+                case 3:
+                    knockbackForce = combo3FinisherKnockback;
+                    lungeSpeed = combo3LungeSpeed;
+                    break;
+                default:
+                    knockbackForce = combo1Knockback;
+                    lungeSpeed = combo1LungeSpeed;
+                    break;
+            }
+        }
 
         public event Action<float, float> OnHealthChanged;
         public event Action OnDeath;
@@ -293,6 +336,7 @@ namespace HUMAN.Enemy
         private void Update()
         {
             if (!isAlive) return;
+            if (StateMachine == null) EnsureInitialized();
 
             if (parryCooldownTimer > 0f)
             {
@@ -302,7 +346,7 @@ namespace HUMAN.Enemy
             CheckPlayerAttackForParry();
             UpdateKnockback(Time.deltaTime);
             ResolveAntiOverlap(Time.deltaTime);
-            StateMachine.Tick(Time.deltaTime);
+            StateMachine?.Tick(Time.deltaTime);
             LockZPosition();
         }
 
@@ -373,7 +417,9 @@ namespace HUMAN.Enemy
         private void FixedUpdate()
         {
             if (!isAlive) return;
-            StateMachine.FixedTick(Time.fixedDeltaTime);
+            if (StateMachine == null) EnsureInitialized();
+            StateMachine?.FixedTick(Time.fixedDeltaTime);
+            UpdateAttackLunge(Time.fixedDeltaTime);
             LockZPosition();
         }
 
@@ -415,6 +461,124 @@ namespace HUMAN.Enemy
             float deltaX = target.position.x - transform.position.x;
             float facingX = transform.forward.x >= 0f ? 1f : -1f;
             return (deltaX * facingX) >= -0.25f;
+        }
+
+        /// <summary>
+        /// Oyuncunun aktif olarak dash/sprint ile düşmandan uzağa kaçıp kaçmadığını kontrol eder.
+        /// </summary>
+        public bool IsTargetActivelyEscaping()
+        {
+            if (target == null) return false;
+
+            if (cachedNewPlayerMovement == null)
+            {
+                cachedNewPlayerMovement = target.GetComponent<PlayerMovement>() ?? target.GetComponentInParent<PlayerMovement>();
+            }
+            if (cachedPlayerController == null)
+            {
+                cachedPlayerController = target.GetComponent<CharacterController>() ?? target.GetComponentInParent<CharacterController>();
+            }
+
+            float deltaX = target.position.x - transform.position.x;
+            if (Mathf.Abs(deltaX) < 0.05f) return false;
+            float awayDir = Mathf.Sign(deltaX);
+
+            if (cachedPlayerController != null)
+            {
+                float awayVel = cachedPlayerController.velocity.x * awayDir;
+                if (cachedNewPlayerMovement != null && cachedNewPlayerMovement.isSprinting && awayVel > 2.0f)
+                {
+                    return true;
+                }
+                if (awayVel > 6.5f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Kombo vuruş başlangıcında Z=0 düzleminde kontrollü ileri atılım başlatır.
+        /// </summary>
+        public void StartAttackLunge(float forwardSpeed, float duration)
+        {
+            if (!isAlive || forwardSpeed <= 0.01f || duration <= 0.001f) return;
+            float facingX = transform.forward.x >= 0f ? 1f : -1f;
+            lungeVelocityX = facingX * forwardSpeed;
+            lungeTimer = duration;
+        }
+
+        public void StopAttackLunge()
+        {
+            lungeTimer = 0f;
+            lungeVelocityX = 0f;
+            if (rb != null && !rb.isKinematic && Mathf.Abs(knockbackVelocityX) <= 0.05f)
+            {
+                rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            }
+        }
+
+        private void UpdateAttackLunge(float deltaTime)
+        {
+            if (lungeTimer <= 0f || Mathf.Abs(lungeVelocityX) <= 0.02f) return;
+
+            // Knockback veya ragdoll devredeyse atılımı iptal et
+            if (Mathf.Abs(knockbackVelocityX) > 0.15f || (ragdollController != null && ragdollController.IsRagdollActive))
+            {
+                StopAttackLunge();
+                return;
+            }
+
+            float lungeDir = Mathf.Sign(lungeVelocityX);
+
+            // Oyuncunun içine geçmeyi önle (minSeparationDistance eşiğinde dur)
+            if (target != null)
+            {
+                float deltaToTargetX = target.position.x - transform.position.x;
+                if (deltaToTargetX * lungeDir > 0f && Mathf.Abs(deltaToTargetX) <= minSeparationDistance * 0.95f)
+                {
+                    StopAttackLunge();
+                    return;
+                }
+            }
+
+            // Duvar kontrolü (oyuncu ve trigger collider'ları hariç)
+            Vector3 wallOrigin = transform.position + Vector3.up * 0.9f;
+            RaycastHit[] wallHits = Physics.RaycastAll(wallOrigin, new Vector3(lungeDir, 0f, 0f), lungeWallCheckDistance, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < wallHits.Length; i++)
+            {
+                Transform hitRoot = wallHits[i].transform.root;
+                if (hitRoot == transform.root) continue;
+                if (target != null && hitRoot == target.root) continue;
+                StopAttackLunge();
+                return;
+            }
+
+            // Ön tarafta zemin kontrolü (boşluğa atlamayı engelle)
+            Vector3 groundCheckOrigin = transform.position + new Vector3(lungeDir * 0.55f, 0.5f, 0f);
+            if (!Physics.Raycast(groundCheckOrigin, Vector3.down, 1.8f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                StopAttackLunge();
+                return;
+            }
+
+            if (rb != null && !rb.isKinematic && Application.isPlaying)
+            {
+                rb.linearVelocity = new Vector3(lungeVelocityX, rb.linearVelocity.y, 0f);
+            }
+            else
+            {
+                float newX = transform.position.x + lungeVelocityX * deltaTime;
+                transform.position = new Vector3(newX, transform.position.y, zPositionLock);
+            }
+
+            lungeTimer -= deltaTime;
+            if (lungeTimer <= 0f)
+            {
+                StopAttackLunge();
+            }
         }
 
         /// <summary>
@@ -522,7 +686,7 @@ namespace HUMAN.Enemy
 
         private void ResolveAntiOverlap(float deltaTime)
         {
-            if (target == null || !isAlive || (ragdollController != null && ragdollController.IsRagdollActive)) return;
+            if (target == null || !isAlive || lungeTimer > 0f || (ragdollController != null && ragdollController.IsRagdollActive)) return;
 
             float deltaX = transform.position.x - target.position.x;
             float absDeltaX = Mathf.Abs(deltaX);

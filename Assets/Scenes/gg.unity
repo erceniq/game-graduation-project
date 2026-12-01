@@ -191,7 +191,7 @@ Camera:
   m_ClearFlags: 1
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
   m_projectionMatrixMode: 1
-  m_GateFitMode: 2
+  m_GateFitMode: 1
   m_FOVAxisMode: 0
   m_Iso: 200
   m_ShutterSpeed: 0.005
@@ -301,7 +301,7 @@ GameObject:
   - component: {fileID: 256416076}
   - component: {fileID: 256416075}
   - component: {fileID: 256416074}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Cube (4)
   m_TagString: Reflective
   m_Icon: {fileID: 0}
@@ -507,7 +507,7 @@ Transform:
   m_GameObject: {fileID: 350361242}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.51, y: 2.7, z: 1.07}
+  m_LocalPosition: {x: 18.51, y: 2.7, z: 0}
   m_LocalScale: {x: 1.8699661, y: 4.1731, z: 1.3443561}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -741,7 +741,7 @@ GameObject:
   - component: {fileID: 700827016}
   - component: {fileID: 700827015}
   - component: {fileID: 700827014}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Cube (5)
   m_TagString: Reflective
   m_Icon: {fileID: 0}
@@ -858,7 +858,7 @@ GameObject:
   - component: {fileID: 971648527}
   - component: {fileID: 971648525}
   - component: {fileID: 971648529}
-  m_Layer: 6
+  m_Layer: 9
   m_Name: Cube (6)
   m_TagString: Reflective
   m_Icon: {fileID: 0}
@@ -1301,6 +1301,14 @@ PrefabInstance:
       propertyPath: sst
       value: 
       objectReference: {fileID: 2073045809}
+    - target: {fileID: 2143657259993249024, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: guns
+      value: 
+      objectReference: {fileID: 11400000, guid: 69a9569ed587ade4586f084879d478e1, type: 2}
+    - target: {fileID: 2143657259993249024, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: playerCamera
+      value: 
+      objectReference: {fileID: 1235368243}
     - target: {fileID: 3646276363530955703, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1341,6 +1349,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6138141796225018569, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6343340811425154607, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
       propertyPath: baseRun
       value: 
@@ -1365,21 +1377,97 @@ PrefabInstance:
       propertyPath: m_Name
       value: real player
       objectReference: {fileID: 0}
+    - target: {fileID: 7518222703498653027, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     - target: {fileID: 7575680716002557311, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
       propertyPath: ENBar
       value: 
       objectReference: {fileID: 1861149437}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 3646276363530955703, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1741702611}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7518222703498653027, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1386988282}
+    - targetCorrespondingSourceObject: {fileID: 8233855230608149778, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1249429571}
   m_SourcePrefab: {fileID: 100100000, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+--- !u!1 &1249429569 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8233855230608149778, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+  m_PrefabInstance: {fileID: 1249429568}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1249429570 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7518222703498653027, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+  m_PrefabInstance: {fileID: 1249429568}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1249429571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1249429569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 816e8c8c9a96ceb4c925444fa6fe59a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHUD
+  healthBarImage: {fileID: 0}
+  ghostHealthBarImage: {fileID: 0}
+  healthText: {fileID: 0}
+  currentWeaponImage: {fileID: 0}
+  magazineText: {fileID: 0}
+  staminaText: {fileID: 0}
+  fistEnergyRect: {fileID: 0}
+  maxHealth: 100
+  initialHealth: 100
+  smoothHealthTransition: 1
+  healthTransitionSpeed: 12
+  useGhostBar: 1
+  ghostDelay: 0.5
+  ghostDrainSpeed: 2.5
+  useLowHealthFlash: 1
+  lowHealthThreshold: 0.2
+  lowHealthFlashColor: {r: 0.95, g: 0.15, b: 0.15, a: 1}
+  lowHealthFlashSpeed: 4
+  defaultWeaponSprite: {fileID: 0}
+  ammoFormat: '{0} / {1}'
+  padWithZero: 1
+  initialCurrentAmmo: 0
+  initialTotalAmmo: 0
+  initialStamina: 0
+  padStaminaWithZero: 0
+  useCurrentPositionAsStart: 1
+  energyStartX: -181.5
+  useDynamicSpacing: 1
+  spacingWidthRatio: 0.36
+  extraGap: 0
+  manualSpacingX: 23
+  directionX: 1
+  maxEnergyUnits: 10
+  useMaxLimitX: 0
+  maxLimitX: 100
+  autoFitInsideBounds: 0
+  initialEnergy: 3
+  showEmptySlots: 1
+  emptySlotColor: {r: 0.18, g: 0.22, b: 0.26, a: 0.4}
+  disableAllRaycasts: 1
+  currentCurrency: 0
 --- !u!114 &1386988275 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7575680716002557311, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
   m_PrefabInstance: {fileID: 1249429568}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1249429570}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5acd7f54bfc82d8429c04b2f66c38858, type: 3}
@@ -1390,7 +1478,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2143657259993249024, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
   m_PrefabInstance: {fileID: 1249429568}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1249429570}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0903d34a1cff31f43828aa3a44ccb3e5, type: 3}
@@ -1401,7 +1489,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 882564670256164994, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
   m_PrefabInstance: {fileID: 1249429568}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1249429570}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0115932c37e0fbf4cbe21d5a7bada19a, type: 3}
@@ -1412,6 +1500,35 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3646276363530955703, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
   m_PrefabInstance: {fileID: 1249429568}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1386988282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1249429570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 249a149cdca4ac141a94d26753c87eff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HUMAN.Combat.RealPlayerCombatAdapter
+  maxHealth: 100
+  hpBar3D: {fileID: 1678522253}
+  enableMeleeAttack: 0
+  meleeDamage: 25
+  meleePoiseDamage: 25
+  meleeRange: 1.65
+  meleeCooldown: 0.45
+  attackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  parryWindowDuration: 0.35
+  parryCooldown: 0.55
+  parryEnergyReward: 20
+  hitKnockbackForce: 5
+  parryRecoilForce: 3
+  knockbackDecay: 12
+  zPositionLock: 0
 --- !u!1 &1582183943
 GameObject:
   m_ObjectHideFlags: 0
@@ -1630,6 +1747,81 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c66193ab286b7fd4891783438ce5d7c6, type: 3}
+--- !u!1 &1678522253 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -4696901722147074435, guid: c66193ab286b7fd4891783438ce5d7c6, type: 3}
+  m_PrefabInstance: {fileID: 1678522252}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1741702610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1741702611}
+  - component: {fileID: 1741702613}
+  - component: {fileID: 1741702612}
+  m_Layer: 10
+  m_Name: Player_Hurtbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1741702611
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1741702610}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1386988281}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1741702612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1741702610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d199ae205c6a494e89c589ba3d902c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HUMAN.Combat.Hurtbox
+  damageMultiplier: 1
+  ownerRoot: {fileID: 1249429570}
+--- !u!136 &1741702613
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1741702610}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.55
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1861149437 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4845340009429574188, guid: c66193ab286b7fd4891783438ce5d7c6, type: 3}
