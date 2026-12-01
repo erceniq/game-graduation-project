@@ -1,4 +1,5 @@
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 public enum EnergyLevel
 {
@@ -24,6 +25,7 @@ public class PlayerEnergy : MonoBehaviour
 
     [Header("UI Reference")]
     public TextMeshProUGUI energyText;
+    public GameObject ENBar;
 
 
 
@@ -36,6 +38,8 @@ public class PlayerEnergy : MonoBehaviour
     private void Start()
     {
         autoEnergyGain= normalEnergyGain;
+        ENBar.gameObject.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", 0.0f);
+
 
     }
 
@@ -121,6 +125,10 @@ public class PlayerEnergy : MonoBehaviour
         if (energyText != null)
         {
             energyText.text = $"Energy: {currentEnergy:F1} / {maxEnergy}";
+            // Deðerin 0 ile 1 arasýnda olduðunu varsayarsak (örneðin 0.5f)
+            float fillAmount = Mathf.InverseLerp(0, maxEnergy, currentEnergy);
+            ENBar.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", fillAmount);
+
         }
     }
 
