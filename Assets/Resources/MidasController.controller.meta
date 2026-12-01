@@ -1,9 +1,5 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Resources/MidasController.controller.meta
 guid: 3ef26997238b9024a9bad511d50e406c
-========
-guid: 36191b81bf5bb9444b0850a72a6ed91f
->>>>>>>> main:Assets/Settings/Build Profiles/Windows.asset.meta
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 11400000
