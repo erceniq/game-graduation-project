@@ -24,7 +24,7 @@ namespace HUMAN.Enemy
         [Tooltip("Oyuncuyu algılama yarıçapı")]
         [SerializeField] private float detectionRadius = 10f;
         [Tooltip("Saldırı mesafesi")]
-        [SerializeField] private float attackRadius = 2.0f;
+        [SerializeField] private float attackRadius = 1.75f;
         [Tooltip("Hedefi tamamen kaybetme mesafesi")]
         [SerializeField] private float loseTargetRadius = 15f;
 
@@ -36,9 +36,9 @@ namespace HUMAN.Enemy
 
         [Header("Spacing & Anti-Overlap (2.5D)")]
         [Tooltip("Düşmanın kovalarken oyuncudan ne kadar uzakta durup saldıracağı (X ekseni mesafesi)")]
-        [SerializeField] private float stoppingDistance = 1.45f;
+        [SerializeField] private float stoppingDistance = 1.35f;
         [Tooltip("Karakterlerin silüetlerinin iç içe geçmemesi için izin verilen minimum mesafe")]
-        [SerializeField] private float minSeparationDistance = 1.25f;
+        [SerializeField] private float minSeparationDistance = 1.15f;
         [Tooltip("İç içe geçildiğinde karakteri dışa itme kuvveti")]
         [SerializeField] private float antiOverlapPushForce = 4.0f;
 
@@ -407,6 +407,14 @@ namespace HUMAN.Enemy
         {
             if (target == null) return float.MaxValue;
             return Mathf.Abs(target.position.x - transform.position.x);
+        }
+
+        public bool IsTargetInFront()
+        {
+            if (target == null) return false;
+            float deltaX = target.position.x - transform.position.x;
+            float facingX = transform.forward.x >= 0f ? 1f : -1f;
+            return (deltaX * facingX) >= -0.25f;
         }
 
         /// <summary>

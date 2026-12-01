@@ -19,10 +19,10 @@ namespace HUMAN.Enemy.UI
         [SerializeField] private bool useDynamicBoundsHeight = true;
 
         [Tooltip("Dinamik yükseklik aktifken modelin en üst noktası (baş/miğfer tepesi) üzerine eklenecek dikey mesafe")]
-        [SerializeField] private float extraHeadPadding = 0.45f;
+        [SerializeField] private float extraHeadPadding = 0.35f;
 
         [Tooltip("Dinamik hesaplama kapalıyken veya yedek olarak kullanılacak dikey yükseklik")]
-        [SerializeField] private float defaultHeightOffset = 4.2f;
+        [SerializeField] private float defaultHeightOffset = 3.95f;
 
         [Tooltip("Barın 3D mesh içine girmemesi ve kameraya doğru önde durması için Z ekseni ötelemesi")]
         [SerializeField] private float forwardZOffset = -0.3f;
@@ -67,6 +67,14 @@ namespace HUMAN.Enemy.UI
         private bool isStaggered = false;
 
         private Renderer[] modelRenderers;
+        private Transform headTopBone;
+        private static Sprite cachedWhiteSprite;
+
+        public float HealthFillAmount => healthBarFill != null ? healthBarFill.fillAmount : -1f;
+        public float TargetHealthRatio => targetHealthRatio;
+        public float PoiseFillAmount => poiseBarFill != null ? poiseBarFill.fillAmount : -1f;
+        public float TargetPoiseRatio => targetPoiseRatio;
+        public bool IsVisible => canvasGroup != null && canvasGroup.alpha > 0.01f && canvasRect != null && canvasRect.gameObject.activeInHierarchy;
 
         public void RefreshModelRenderers()
         {
@@ -74,16 +82,34 @@ namespace HUMAN.Enemy.UI
             var list = new System.Collections.Generic.List<Renderer>();
             for (int i = 0; i < allRenderers.Length; i++)
             {
-                if (allRenderers[i] != null && !allRenderers[i].name.Contains("EnemyWorldUI"))
+                var r = allRenderers[i];
+                if (r != null && !(r is TrailRenderer) && !(r is ParticleSystemRenderer) && !r.name.Contains("EnemyWorldUI"))
                 {
-                    list.Add(allRenderers[i]);
+                    list.Add(r);
                 }
             }
             modelRenderers = list.ToArray();
+
+            if (headTopBone == null)
+            {
+                foreach (Transform t in GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name == "mixamorig:HeadTop_End" || t.name == "mixamorig:Head")
+                    {
+                        headTopBone = t;
+                        if (t.name == "mixamorig:HeadTop_End") break;
+                    }
+                }
+            }
         }
 
         public float GetTopY()
         {
+            if (headTopBone != null)
+            {
+                return headTopBone.position.y + extraHeadPadding;
+            }
+
             if (modelRenderers == null || modelRenderers.Length == 0)
             {
                 RefreshModelRenderers();
@@ -114,6 +140,8 @@ namespace HUMAN.Enemy.UI
         {
             if (brain == null) brain = GetComponent<EnemyBrain>();
             if (poise == null) poise = GetComponent<PoiseSystem>();
+            if (brain != null) brain.EnsureInitialized();
+            if (poise != null) poise.EnsureInitialized();
             if (targetCamera == null) targetCamera = Camera.main;
 
             RefreshModelRenderers();
@@ -131,14 +159,55 @@ namespace HUMAN.Enemy.UI
 
         private void BindExistingUI(Transform existing)
         {
+            existing.gameObject.layer = 0; // Main Camera'nin her zaman gormesi icin Default layer
+            foreach (Transform t in existing.GetComponentsInChildren<Transform>(true))
+            {
+                t.gameObject.layer = 0;
+            }
+
+            var canvas = existing.GetComponent<Canvas>();
+            if (canvas != null)
+            {
+                canvas.renderMode = RenderMode.WorldSpace;
+                canvas.sortingOrder = 50;
+                if (targetCamera != null) canvas.worldCamera = targetCamera;
+            }
+
             canvasRect = existing.GetComponent<RectTransform>();
             canvasGroup = existing.GetComponent<CanvasGroup>();
+            if (canvasGroup != null) canvasGroup.alpha = (brain == null || brain.IsAlive) ? 1f : 0f;
+
             var healthFillTransform = existing.Find("HealthRoot/HealthFill");
             if (healthFillTransform != null) healthBarFill = healthFillTransform.GetComponent<Image>();
             var ghostTransform = existing.Find("HealthRoot/GhostHealthFill");
             if (ghostTransform != null) ghostHealthBarFill = ghostTransform.GetComponent<Image>();
             var poiseFillTransform = existing.Find("PoiseRoot/PoiseFill");
             if (poiseFillTransform != null) poiseBarFill = poiseFillTransform.GetComponent<Image>();
+
+            // Prefab icinde kaydedilen Image'larin runtime sprite'ini garanti altina al (Filled modunun duzgun kirpmasi icin zorunlu!)
+            Sprite whiteSprite = GetWhiteSprite();
+            foreach (var img in existing.GetComponentsInChildren<Image>(true))
+            {
+                if (img != null && img.sprite == null)
+                {
+                    img.sprite = whiteSprite;
+                }
+            }
+
+            ConfigureFillImage(healthBarFill, healthColor, whiteSprite);
+            ConfigureFillImage(ghostHealthBarFill, ghostHealthColor, whiteSprite);
+            ConfigureFillImage(poiseBarFill, poiseColor, whiteSprite);
+        }
+
+        private void ConfigureFillImage(Image img, Color col, Sprite whiteSprite)
+        {
+            if (img == null) return;
+            if (img.sprite == null) img.sprite = whiteSprite;
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Horizontal;
+            img.fillOrigin = (int)Image.OriginHorizontal.Left;
+            img.color = col;
+            img.raycastTarget = false;
         }
 
         private void Awake()
@@ -460,8 +529,12 @@ namespace HUMAN.Enemy.UI
 
         private Sprite GetWhiteSprite()
         {
-            Texture2D tex = Texture2D.whiteTexture;
-            return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.one * 0.5f);
+            if (cachedWhiteSprite == null)
+            {
+                Texture2D tex = Texture2D.whiteTexture;
+                cachedWhiteSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.one * 0.5f);
+            }
+            return cachedWhiteSprite;
         }
         #endregion
     }

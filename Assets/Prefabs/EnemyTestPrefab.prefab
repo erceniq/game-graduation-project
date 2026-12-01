@@ -6552,7 +6552,7 @@ Transform:
   m_GameObject: {fileID: 6680374206979778756}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.1, y: 0.4, z: 0.2}
+  m_LocalPosition: {x: 0, y: 0.25, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6577,7 +6577,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 3
-  m_Size: {x: 2.5, y: 2.5, z: 3.5}
+  m_Size: {x: 1.1, y: 1.1, z: 1.35}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &3432371095939242914
 MonoBehaviour:
@@ -6598,6 +6598,10 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  enforceHitValidation: 1
+  maxHorizontalHitRange: 2.05
+  maxVerticalHitRange: 2.2
+  requireTargetInFront: 1
 --- !u!1 &6724192414065665806
 GameObject:
   m_ObjectHideFlags: 0
@@ -7303,13 +7307,13 @@ MonoBehaviour:
   poiseSystem: {fileID: 8742164205336719438}
   target: {fileID: 0}
   detectionRadius: 10
-  attackRadius: 2
+  attackRadius: 1.75
   loseTargetRadius: 15
   chaseSpeed: 3.5
   patrolSpeed: 1.8
   patrolWaypoints: []
-  stoppingDistance: 1.45
-  minSeparationDistance: 1.25
+  stoppingDistance: 1.35
+  minSeparationDistance: 1.15
   antiOverlapPushForce: 4
   normalHitKnockback: 3.5
   heavyHitKnockback: 7.5
@@ -7387,8 +7391,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUMAN.Enemy.UI.EnemyWorldUI
   useDynamicBoundsHeight: 1
-  extraHeadPadding: 0.45
-  defaultHeightOffset: 4.2
+  extraHeadPadding: 0.35
+  defaultHeightOffset: 3.95
   forwardZOffset: -0.3
   horizontalOffset: 0
   canvasSize: {x: 110, y: 22}
@@ -8053,7 +8057,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 50
   m_TargetDisplay: 0
 --- !u!114 &4047314211095664443
 MonoBehaviour:

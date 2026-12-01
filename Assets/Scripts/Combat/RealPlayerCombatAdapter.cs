@@ -23,6 +23,10 @@ namespace HUMAN.Combat
         [Tooltip("Prototype1Level Real 3D HUD uzerindeki HP Bar (HudBars/Bar.003 - HudHPMat _Fill)")]
         [SerializeField] private GameObject hpBar3D;
 
+        [Header("Feature Toggles")]
+        [Tooltip("Yakin dovus (LMB) saldirisini acar/kapatir (animasyon hazir olana kadar kapali)")]
+        [SerializeField] private bool enableMeleeAttack = false;
+
         [Header("Melee Attack Settings (LMB)")]
         [SerializeField] private float meleeDamage = 25f;
         [SerializeField] private float meleePoiseDamage = 25f;
@@ -77,7 +81,8 @@ namespace HUMAN.Combat
 
         public float MaxHealth => maxHealth;
         public bool IsParryActive => isParryActive;
-        public bool IsAttacking => isAttacking;
+        public bool IsAttacking => enableMeleeAttack && isAttacking;
+        public bool IsMeleeEnabled => enableMeleeAttack;
 
         public event Action<float, float> OnHealthChanged;
 
@@ -231,7 +236,8 @@ namespace HUMAN.Combat
                 ActivateParry();
             }
 
-            if (meleePressed && !isParryActive && attackCooldownTimer <= 0f)
+            // Melee saldiri simdilik enableMeleeAttack bayragi ile devre disi (RMB Ranged & MMB Parry tam aktif)
+            if (enableMeleeAttack && meleePressed && !isParryActive && attackCooldownTimer <= 0f)
             {
                 PerformMeleeAttack();
             }

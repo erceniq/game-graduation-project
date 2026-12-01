@@ -28,6 +28,19 @@ namespace HUMAN.Combat
         [Tooltip("Vurulabilecek katmanlar (Layer Mask)")]
         [SerializeField] private LayerMask targetLayers = ~0;
 
+        [Header("2.5D Active Hit Validation (Phantom Hit Koruması)")]
+        [Tooltip("Vuruş anında hedefin gerçekten yakın menzilde ve saldırganın önünde olduğunu doğrular")]
+        [SerializeField] private bool enforceHitValidation = true;
+
+        [Tooltip("Vuruşun geçerli sayılacağı maksimum yatay (X) mesafe")]
+        [SerializeField] private float maxHorizontalHitRange = 2.05f;
+
+        [Tooltip("Vuruşun geçerli sayılacağı maksimum dikey (Y) fark")]
+        [SerializeField] private float maxVerticalHitRange = 2.2f;
+
+        [Tooltip("Hedef yalnızca saldırganın baktığı yöndeyken hasar alabilsin")]
+        [SerializeField] private bool requireTargetInFront = true;
+
         private Collider hitboxCollider;
         private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
         private bool isHitboxActive = false;
@@ -79,6 +92,28 @@ namespace HUMAN.Combat
 
             // Kendi kendini vurmayı engelle
             if (ownerRoot != null && other.transform.IsChildOf(ownerRoot.transform)) return;
+
+            // 2.5D Phantom Hit Koruması: Hedef gerçekten yakın menzilde ve saldırganın baktığı yönde mi?
+            if (enforceHitValidation && ownerRoot != null)
+            {
+                Transform targetRoot = other.transform.root;
+                float deltaX = targetRoot.position.x - ownerRoot.transform.position.x;
+                float deltaY = Mathf.Abs(targetRoot.position.y - ownerRoot.transform.position.y);
+
+                if (Mathf.Abs(deltaX) > maxHorizontalHitRange || deltaY > maxVerticalHitRange)
+                {
+                    return;
+                }
+
+                if (requireTargetInFront)
+                {
+                    float facingX = ownerRoot.transform.forward.x >= 0f ? 1f : -1f;
+                    if (deltaX * facingX < -0.25f)
+                    {
+                        return;
+                    }
+                }
+            }
 
             var damageable = other.GetComponent<IDamageable>();
             if (damageable != null && !hitTargets.Contains(damageable))

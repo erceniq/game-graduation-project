@@ -162,8 +162,8 @@ namespace HUMAN.Enemy.StateMachine.States
 
             float hDist = brain.GetHorizontalDistanceToTarget();
 
-            // Kombo adımı tamamlanmadıysa (1. veya 2. vuruş) ve oyuncu hala menzildeyse 3. vuruşa (Finisher) kadar devam et
-            if (currentComboStep < brain.MaxComboHits && hDist <= brain.AttackRadius * 1.35f)
+            // Kombo adımı tamamlanmadıysa (1. veya 2. vuruş) ve oyuncu hala gerçek yakın menzildeyse 3. vuruşa kadar devam et
+            if (currentComboStep < brain.MaxComboHits && hDist <= brain.AttackRadius * 1.05f && brain.IsTargetInFront())
             {
                 StartComboStep(currentComboStep + 1);
             }
