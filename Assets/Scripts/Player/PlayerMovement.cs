@@ -327,8 +327,8 @@ public class PlayerMovement : MonoBehaviour
 
     public void UIPose(int index)
     {
-        if (index ==1&& !currentAnimation.IsName("FrontStand")) { playerAnimator.CrossFade("FrontStand", 0f, 0); }
-        else if (index==2 && !currentAnimation.IsName("Right Idle") ) { playerAnimator.CrossFade("Right Idle", 0f, 0); }
+        if (index == 1 && !currentAnimation.IsName("FrontStand")) { playerAnimator.CrossFade("FrontStand", 0f, 0); }
+        //if (index == 2 && !currentAnimation.IsName("Right Idle")) { playerAnimator.CrossFade("Right Idle", 0f, 0); }
 
     }
 
