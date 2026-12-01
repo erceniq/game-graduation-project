@@ -12,7 +12,7 @@ namespace HUMAN.UI
     {
         [Header("Target Scene")]
         [Tooltip("Play butonuna basıldığında yüklenecek ana oynanabilir sahne")]
-        [SerializeField] private string gameSceneName = "HudScene";
+        [SerializeField] private string gameSceneName = "gg";
 
         [Tooltip("Geçiş sırasında Time.timeScale ve fixedDeltaTime otomatik olarak 1'e eşitlensin mi?")]
         [SerializeField] private bool resetTimeScale = true;
@@ -42,7 +42,12 @@ namespace HUMAN.UI
         }
 
         /// <summary>
-        /// Oynanabilir ana sahneyi (HudScene) yükler.
+        /// Oynanabilir ana sahneyi (gg) yükler.
+        /// </summary>
+        public void LoadGameScene() => LoadHudScene();
+
+        /// <summary>
+        /// Oynanabilir ana sahneyi yükler (geriye dönük buton bağlantılarıyla uyumlu).
         /// </summary>
         public void LoadHudScene()
         {

@@ -2199,7 +2199,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!136 &139884100961489411
 CapsuleCollider:
@@ -2581,7 +2581,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8266290279803119045
 Transform:
   m_ObjectHideFlags: 0
@@ -2625,7 +2625,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3292911095026162451}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5d199ae205c6a494e89c589ba3d902c9, type: 3}
   m_Name: 
@@ -2886,7 +2886,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!136 &2559303618277240406
 CapsuleCollider:
@@ -3406,7 +3406,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!135 &6458155698915971929
 SphereCollider:
@@ -3724,7 +3724,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!136 &1749924517952073825
 CapsuleCollider:
@@ -4281,7 +4281,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!136 &5639008349638075221
 CapsuleCollider:
@@ -5050,7 +5050,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!136 &2846323421361015681
 CapsuleCollider:
@@ -5592,7 +5592,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!136 &2291661367729368405
 CapsuleCollider:
@@ -5825,7 +5825,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!136 &2022613730863264411
 CapsuleCollider:
@@ -6586,7 +6586,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6680374206979778756}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 91b7f602ed2a2ef48ba1028d1b316349, type: 3}
   m_Name: 
@@ -7196,6 +7196,7 @@ GameObject:
   - component: {fileID: 8745840476047343541}
   - component: {fileID: 8438245976919448534}
   - component: {fileID: 3950134038786388875}
+  - component: {fileID: 2010395906965842749}
   m_Layer: 8
   m_Name: EnemyTestPrefab
   m_TagString: Untagged
@@ -7313,7 +7314,7 @@ MonoBehaviour:
   normalHitKnockback: 3.5
   heavyHitKnockback: 7.5
   knockbackDecay: 12
-  staggerDuration: 2.5
+  staggerDuration: 1
   maxComboHits: 3
   combo1Telegraph: 0.6
   combo1Active: 0.2
@@ -7506,6 +7507,20 @@ MonoBehaviour:
   popForceX: {x: 2, y: 4.5}
   popForceY: {x: 4, y: 6.5}
 --- !u!114 &3950134038786388875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7357332537900598463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c34970788ee01647894d107e9f14822, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HUMAN.Enemy.EnemyProjectileBridge
+  plasmaDamage: 25
+  plasmaPoiseDamage: 20
+--- !u!114 &2010395906965842749
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8644,7 +8659,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 8
   m_CollisionDetection: 0
 --- !u!136 &7457646642469056072
 CapsuleCollider:

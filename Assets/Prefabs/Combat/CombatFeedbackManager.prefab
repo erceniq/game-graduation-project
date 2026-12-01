@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6697316383267561147
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4810401457881901101}
+  - component: {fileID: 9015124460200856112}
+  m_Layer: 0
+  m_Name: CombatFeedbackManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4810401457881901101
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6697316383267561147}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9015124460200856112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6697316383267561147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aff8ea2e2f7115f4992abc7a7ceed75d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HUMAN.Combat.CombatFeedbackController
+  parryHitstopDuration: 0.12
+  parryHitstopScale: 0.03
+  poiseBreakHitstopDuration: 0.1
+  poiseBreakHitstopScale: 0.05
+  hitHitstopDuration: 0.04
+  hitHitstopScale: 0.15
+  targetCamera: {fileID: 0}
+  parryShakeDuration: 0.18
+  parryShakeIntensity: 0.22
+  poiseBreakShakeDuration: 0.25
+  poiseBreakShakeIntensity: 0.25
+  hitShakeDuration: 0.08
+  hitShakeIntensity: 0.08
+  hitFlashDuration: 0.09
+  hitFlashColor: {r: 2.5, g: 2.5, b: 2.5, a: 1}
+  slowMoTintColor: {r: 0.25, g: 0.65, b: 1, a: 1}

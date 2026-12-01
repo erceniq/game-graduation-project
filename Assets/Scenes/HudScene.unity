@@ -2934,7 +2934,7 @@ Transform:
   m_GameObject: {fileID: 1190970213}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.5, y: 5.9808707, z: -9.82}
+  m_LocalPosition: {x: -2.5, y: 5.9808707, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3420,7 +3420,7 @@ Transform:
   m_GameObject: {fileID: 1363229742}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.5, y: 5.9808707, z: -9.82}
+  m_LocalPosition: {x: -2.5, y: 5.9808707, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10650,74 +10650,26 @@ PrefabInstance:
       propertyPath: target
       value: 
       objectReference: {fileID: 138820488}
-    - target: {fileID: 477649081638894255, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: staggerDuration
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 579313291559952790, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Constraints
-      value: 8
-      objectReference: {fileID: 0}
     - target: {fileID: 2607814318137838014, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1307270702}
-    - target: {fileID: 2715053780404499260, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Constraints
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 2806082621009718590, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Constraints
-      value: 8
-      objectReference: {fileID: 0}
     - target: {fileID: 3069565791187936246, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1307270702}
-    - target: {fileID: 3226189475696352762, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Constraints
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 3292911095026162451, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3432371095939242914, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 3640769058649717981, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1307270702}
-    - target: {fileID: 3697821583150426000, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Constraints
-      value: 8
-      objectReference: {fileID: 0}
     - target: {fileID: 3949551143546710057, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1307270702}
-    - target: {fileID: 4665405528484322569, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Constraints
-      value: 8
-      objectReference: {fileID: 0}
     - target: {fileID: 5935483602806766038, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1307270702}
-    - target: {fileID: 6072414933241005900, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Constraints
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 6140199888002343707, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Constraints
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 7053285421085052812, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 7357332537900598463, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
       propertyPath: m_Name
       value: Enemy_Tester
@@ -10726,10 +10678,6 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 1307270702}
-    - target: {fileID: 8375232055727047417, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      propertyPath: m_Constraints
-      value: 8
-      objectReference: {fileID: 0}
     - target: {fileID: 9114597644076885119, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.5
@@ -10773,30 +10721,8 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7357332537900598463, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 56874801988647839}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
---- !u!1 &56874801988647838 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7357332537900598463, guid: f2e9c74282b0a174fbd59e8ddb7b505f, type: 3}
-  m_PrefabInstance: {fileID: 56874801988647837}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &56874801988647839
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 56874801988647838}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c34970788ee01647894d107e9f14822, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HUMAN.Enemy.EnemyProjectileBridge
-  plasmaDamage: 25
-  plasmaPoiseDamage: 20
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
