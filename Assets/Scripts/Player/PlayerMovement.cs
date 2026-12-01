@@ -208,8 +208,13 @@ public class PlayerMovement : MonoBehaviour
                 float inputMagnitude = Mathf.Abs(inputHandler.moveInput.x);
                 if (inputMagnitude > 0.05f && !currentAnimation.IsName("Sprint") && isSprinting) { playerAnimator.CrossFade("Sprint", 0, 0); }
                 if (inputMagnitude > 0.05f && !currentAnimation.IsName("Run")&&!isSprinting) { playerAnimator.CrossFade("Run", 0, 0); }
-                if (inputMagnitude < 0.05f && !currentAnimation.IsName("Idle") ) { playerAnimator.CrossFade("Idle", 0f, 0); }
-                break;
+
+                bool facingRight = transform.rotation.y > 0f;
+
+                if (inputMagnitude < 0.05f &&facingRight&& !currentAnimation.IsName("Right Idle") ) { playerAnimator.CrossFade("Right Idle", 0f, 0); }
+                if (inputMagnitude < 0.05f &&!facingRight && !currentAnimation.IsName("Left Idle")) { playerAnimator.CrossFade("Left Idle", 0f, 0); }
+
+                    break;
 
             case MovementState.Airborne:
                 currentMaxSpeed = airSpeedMax;
@@ -228,7 +233,7 @@ public class PlayerMovement : MonoBehaviour
                 }
                 else if (jumpRemaining > 0 && jumpTimerGoing && (jumpRemaining == 1 ? CanDoubleJump() : true))
                 {
-                    playerAnimator.CrossFade("Jump", 0, 0);
+                    playerAnimator.CrossFade("Double Jump", 0, 0);
                     inputHandler.ConsumeJumpPress();
                     jumpBufferTimer = 0f;
                     jumpTimerGoing = false;
@@ -323,7 +328,7 @@ public class PlayerMovement : MonoBehaviour
     public void UIPose(int index)
     {
         if (index ==1&& !currentAnimation.IsName("FrontStand")) { playerAnimator.CrossFade("FrontStand", 0f, 0); }
-        else if (index==2 && !currentAnimation.IsName("Idle") ) { playerAnimator.CrossFade("Idle", 0f, 0); }
+        else if (index==2 && !currentAnimation.IsName("Right Idle") ) { playerAnimator.CrossFade("Right Idle", 0f, 0); }
 
     }
 

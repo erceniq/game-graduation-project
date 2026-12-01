@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class PlayerUpgrades : MonoBehaviour
 {
+    PlayerAnimationSwitch animationSwitch;
+
     public PlayerAbilityUnlocks[] abilityList;
     public PlayerAbilityUnlocks legUpgrade;
     public PlayerAbilityUnlocks backUpgrade;
@@ -11,6 +13,7 @@ public class PlayerUpgrades : MonoBehaviour
     [SerializeField] private Transform playerModel;
     private void Awake()
     {
+        animationSwitch = GetComponent<PlayerAnimationSwitch>();
         if(legUpgrade==null) legUpgrade = abilityList[0];
         if (backUpgrade == null) backUpgrade = abilityList[4];
         if (shoulderLeftUpgrade == null) shoulderLeftUpgrade = abilityList[8];
@@ -25,11 +28,21 @@ public class PlayerUpgrades : MonoBehaviour
         previousPart.gameObject.SetActive(false);
 
 
-
+        animationSwitch.EquipAnimations(abilityList[index]);
         legUpgrade = abilityList[index];
         Transform newPart = playerModel.Find(legUpgrade.abilityName.Trim());
         newPart.gameObject.SetActive(true);
     }
+    public void BackEquip(int index)
+    {
+        Transform previousPart = playerModel.Find(backUpgrade.abilityName.Trim());
+        previousPart.gameObject.SetActive(false);
 
-    
+
+        animationSwitch.EquipAnimations(abilityList[index]);
+        backUpgrade = abilityList[index];
+        Transform newPart = playerModel.Find(backUpgrade.abilityName.Trim());
+        newPart.gameObject.SetActive(true);
+    }
+
 }

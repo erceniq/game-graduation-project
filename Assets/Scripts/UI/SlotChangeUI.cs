@@ -3,6 +3,8 @@ using UnityEngine.UI;
 
 public class SlotChangeUI : MonoBehaviour
 {
+    
+
     [Header("Panels")]
     [SerializeField] private GameObject legPanel;
     [SerializeField] private GameObject backPanel;
@@ -24,10 +26,16 @@ public class SlotChangeUI : MonoBehaviour
             button.onClick.AddListener(()  => SlotButtonClicked(button));
         }
 
-        Button[] legButonlari = legPanel.GetComponentsInChildren<Button>(true);
-        foreach (Button btn in legButonlari)
+        Button[] legButtons = legPanel.GetComponentsInChildren<Button>(true);
+        foreach (Button btn in legButtons)
         {
             btn.onClick.AddListener(() => LegPartsButtonClicked(btn));
+        }
+
+        Button[] backButtons = backPanel.GetComponentsInChildren<Button>(true);
+        foreach (Button btn in backButtons)
+        {
+            btn.onClick.AddListener(() => BackPartsButtonClicked(btn));
         }
     }
 
@@ -43,7 +51,7 @@ public class SlotChangeUI : MonoBehaviour
 
             case "Back Slot":
 
-
+                UIManager.Instance.OpenWindow(backPanel);
 
                 break;
 
@@ -74,6 +82,30 @@ public class SlotChangeUI : MonoBehaviour
             case "":
                 legSlot.GetComponent<Image>().sprite = button.gameObject.GetComponent<Image>().sprite;
                 upgrades.LegEquip(2);
+                break;
+
+        }
+    }
+    private void BackPartsButtonClicked(Button button)
+    {
+        switch (button.gameObject.name)
+        {
+            case "Default":
+
+                backSlot.GetComponent<Image>().sprite = button.gameObject.GetComponent<Image>().sprite;
+
+                upgrades.BackEquip(4);
+                break;
+
+            case "Broken Wings":
+
+                backSlot.GetComponent<Image>().sprite = button.gameObject.GetComponent<Image>().sprite;
+
+                upgrades.BackEquip(5);
+                break;
+
+            case "":
+
                 break;
 
         }
