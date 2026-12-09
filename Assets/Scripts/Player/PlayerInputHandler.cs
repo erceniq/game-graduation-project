@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 public class PlayerInputHandler : MonoBehaviour
 {
-    private PlayerInputActions controls;
+    public PlayerInputActions controls;
     //movement
     public bool isInputEnabled { get; private set; } = true;
 
@@ -15,6 +15,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     public bool sprintHeld { get; private set; }
 
+    public bool dodgePressed { get; private set; }
     //interaction
 
     public bool interacted;
@@ -52,7 +53,7 @@ public class PlayerInputHandler : MonoBehaviour
 
         controls.Movement.Sprint.started += OnSprintStarted;
         controls.Movement.Sprint.canceled += OnSprintCanceled;
-
+        controls.Movement.Dodge.performed += OnDodgePerformed;
 
 
         controls.Other.Enable();
@@ -174,8 +175,10 @@ public class PlayerInputHandler : MonoBehaviour
             jumpPressed = false;
             jumpHeld = false;
             sprintHeld = false;
+            dodgePressed = false;
             interacted = false;
             gunShooting = false;
+
 
             pressed1 = false;
             pressed2 = false;
@@ -205,6 +208,19 @@ public class PlayerInputHandler : MonoBehaviour
     {
         sprintHeld = false;
     }
+
+    private void OnDodgePerformed(InputAction.CallbackContext context)
+    {
+        dodgePressed= true;
+    }
+    public void ConsumeDodge()
+    {
+        dodgePressed = false;
+    }
+
+
+
+
 
 
     private void OnInteractPerformed(InputAction.CallbackContext context)

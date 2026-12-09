@@ -11,7 +11,7 @@ public class EnemyHealth : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        Debug.Log(enemyHP);
+
     }
    
     public void DamageEnemy(float damage)

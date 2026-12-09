@@ -103,7 +103,7 @@ public class PlayerGun : MonoBehaviour
         float elbowBendingMultiplier = Mathf.Pow(Mathf.Cos(radian), 2);
 
 
-        Debug.Log(facingRight);
+
         Quaternion targetRot;
         if (facingRight) {  targetRot = angle > 90f || angle < -90f ? Quaternion.LookRotation(direction.normalized, Vector3.up) : Quaternion.LookRotation(direction.normalized, Vector3.down); }
         else { targetRot = angle > 90f || angle < -90f ? Quaternion.LookRotation(direction.normalized, Vector3.down) : Quaternion.LookRotation(direction.normalized, Vector3.up); }

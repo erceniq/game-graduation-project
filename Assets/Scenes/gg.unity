@@ -1448,6 +1448,18 @@ PrefabInstance:
       propertyPath: sst
       value: 
       objectReference: {fileID: 2073045809}
+    - target: {fileID: 2143657259993249024, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: dodge
+      value: 
+      objectReference: {fileID: 11400000, guid: c71d8ac69653b42498a67dbadb6de301, type: 2}
+    - target: {fileID: 2143657259993249024, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: dodgeSpeed
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 2143657259993249024, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
+      propertyPath: invincibilityTime
+      value: 0.2
+      objectReference: {fileID: 0}
     - target: {fileID: 3646276363530955703, guid: c6144d045c225bf4fbfc7ebc8bbc8957, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

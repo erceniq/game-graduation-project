@@ -155,5 +155,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Grenade
   grenadeSpeed: 10
   explosionRadius: 3
-  damageMultiplier: 1
+  damageMultiplier: 5
   explosionTimer: 2
+  prefabDeathTimer: 2

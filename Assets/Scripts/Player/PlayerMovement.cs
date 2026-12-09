@@ -2,6 +2,7 @@ using Unity.Cinemachine;
 using Unity.VisualScripting;
 using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public enum MovementState
 {
@@ -79,9 +80,18 @@ public class PlayerMovement : MonoBehaviour
     public float sprintSpeedMultiplier = 1.6f;
     public bool isSprinting;
 
+
+    [Header("Dodge")]
+    public bool isDodging;
+    bool dodgeTimerGoing;
+    public float dodgeSpeed = 20f;
+    public float dodgeTimer;
+    public float invincibilityTime=1f;
+
     [Header("Unlocks")]
     public PlayerAbilityUnlocks doubleJump;
     public PlayerAbilityUnlocks sprint;
+    public PlayerAbilityUnlocks dodge;
 
     public SaveStation sst;
 
@@ -97,13 +107,20 @@ public class PlayerMovement : MonoBehaviour
     }
     private void FixedUpdate()
     {
-        if (UIManager.Instance.currentGameState == GameState.UI) return;
+        if (UIManager.Instance != null && UIManager.Instance.currentGameState == GameState.UI) return;
 
         if (inputHandler.jumpPressed)
         {
             inputHandler.ConsumeJumpPress();
             jumpBufferTimer = JUMP_BUFFER_DURATION;
             jumpTimerGoing = true;
+        }
+
+        if (inputHandler.dodgePressed)
+        {
+            inputHandler.ConsumeDodge();
+            dodgeTimer = Time.time + invincibilityTime;
+            dodgeTimerGoing = true;
         }
         Timers();
         StateHandler();
@@ -125,6 +142,11 @@ public class PlayerMovement : MonoBehaviour
         return sprint != null && sprint.isUnlocked && playerUpgrades.legUpgrade.abilityId == 1 ;
     }
 
+    public bool CanDodge()
+    {
+        return dodge != null && dodge.isUnlocked &&playerUpgrades.legUpgrade.abilityId == 2 ;
+    }
+
     private void Timers()
     {
         if(coyoteTimer > 0f)
@@ -143,6 +165,11 @@ public class PlayerMovement : MonoBehaviour
             jumpBufferTimer = 0f;
             jumpTimerGoing = false;
 
+        }
+        if (Time.time > dodgeTimer)
+        {
+            dodgeTimerGoing=false;
+            inputHandler.SetInputEnabled(true);
         }
     }
     private void StateHandler()
@@ -258,8 +285,8 @@ public class PlayerMovement : MonoBehaviour
     private void HorizontalMovement()
     {
         
-
         
+
         isSprinting = inputHandler.sprintHeld && inputHandler.moveInput.magnitude > 0.05f && CanSprint();
         
 
@@ -288,6 +315,7 @@ public class PlayerMovement : MonoBehaviour
 
         movementHorizontal = Vector3.SmoothDamp(movementHorizontal, targetVelocity, ref smoothMoveVelocity, currentSmoothTime, Mathf.Infinity, Time.fixedDeltaTime);
         movementHorizontal.z = 0f;
+        DodgeCheck();
     }
 
 
@@ -312,6 +340,23 @@ public class PlayerMovement : MonoBehaviour
 
     }
 
+
+
+    
+
+    private void DodgeCheck()
+    {
+        isDodging = dodgeTimerGoing && CanDodge();
+
+        if (isDodging)
+        {
+            inputHandler.SetInputEnabled(false);
+            float direction = transform.rotation.y > 0f?1f:-1f;
+            Vector3 targetVelocity = Vector3.right * direction *dodgeSpeed;
+            movementHorizontal = Vector3.SmoothDamp(movementHorizontal, targetVelocity, ref smoothMoveVelocity, currentSmoothTime, Mathf.Infinity, Time.fixedDeltaTime);
+        }
+        
+    }
 
     private void HeadHit()
     {

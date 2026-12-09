@@ -51,12 +51,19 @@ public class UIManager : MonoBehaviour
 
     private void OnEnable()
     {
-        inputHandler.OnExitUIPressed += CloseUpmostWindow;
+        Instance = this;
+        if (inputHandler != null)
+        {
+            inputHandler.OnExitUIPressed += CloseUpmostWindow;
+        }
     }
 
     private void OnDisable()
     {
-        inputHandler.OnExitUIPressed -= CloseUpmostWindow;
+        if (inputHandler != null)
+        {
+            inputHandler.OnExitUIPressed -= CloseUpmostWindow;
+        }
     }
     public void OpenWindow(GameObject panel)
     {
