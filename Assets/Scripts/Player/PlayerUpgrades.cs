@@ -40,7 +40,7 @@ public class PlayerUpgrades : MonoBehaviour
         previousPart.gameObject.SetActive(false);
 
 
-        animationSwitch.EquipAnimations(abilityList[index]);
+       // animationSwitch.EquipAnimations(abilityList[index]);
         backUpgrade = abilityList[index];
         Transform newPart = playerModel.Find(backUpgrade.abilityName.Trim());
         newPart.gameObject.SetActive(true);

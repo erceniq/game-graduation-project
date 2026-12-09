@@ -287,6 +287,56 @@
                     "isPartOfComposite": false
                 }
             ]
+        },
+        {
+            "name": "Gadget",
+            "id": "12e1ad14-5bfb-4a18-8291-94daa1bc9def",
+            "actions": [
+                {
+                    "name": "GadgetRight",
+                    "type": "Button",
+                    "id": "4ed4fc04-b448-403d-8f48-6ec03a470444",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "GadgetLeft",
+                    "type": "Button",
+                    "id": "cebc70e7-b811-4a98-9ba9-7e8dd095fa32",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "4dffad51-8ea4-431e-a6f0-71fef8e67f7b",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "GadgetRight",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e45ade2b-9e8a-4b9f-88b3-cc14c1238b54",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "GadgetLeft",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
         }
     ],
     "controlSchemes": []

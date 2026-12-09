@@ -29,6 +29,11 @@ public class PlayerInputHandler : MonoBehaviour
 
 
 
+
+    public bool gadgetRightUsed;
+    public bool gadgetLeftUsed;
+
+
     public event Action OnExitUIPressed;
     private void Awake()
     {
@@ -77,6 +82,13 @@ public class PlayerInputHandler : MonoBehaviour
         controls.UI.ExitUIWindow.performed += OnExitUIWindowPerformed;
 
 
+        controls.Gadget.Enable();
+        controls.Gadget.GadgetRight.performed += OnGadgetRightUsedPerformed;
+        controls.Gadget.GadgetRight.canceled += OnGadgetRightUsedCanceled;
+        controls.Gadget.GadgetLeft.performed += OnGadgetLeftUsedPerformed;
+        controls.Gadget.GadgetLeft.canceled += OnGadgetLeftUsedCanceled;
+
+
     }
     
 
@@ -119,6 +131,12 @@ public class PlayerInputHandler : MonoBehaviour
         
         controls.UI.ExitUIWindow.performed -= OnExitUIWindowPerformed;
         controls.UI.Disable();
+
+        controls.Gadget.GadgetRight.performed -= OnGadgetRightUsedPerformed;
+        controls.Gadget.GadgetRight.canceled -= OnGadgetRightUsedCanceled;
+        controls.Gadget.GadgetLeft.performed -= OnGadgetLeftUsedPerformed;
+        controls.Gadget.GadgetLeft.canceled -= OnGadgetLeftUsedCanceled;
+        controls.Gadget.Disable();
     }
 
     
@@ -263,4 +281,22 @@ public class PlayerInputHandler : MonoBehaviour
     }
 
 
+
+    private void OnGadgetRightUsedPerformed(InputAction.CallbackContext context)
+    {
+        gadgetRightUsed = true;
+    }
+    private void OnGadgetRightUsedCanceled(InputAction.CallbackContext context)
+    {
+        gadgetRightUsed = false;
+    }
+
+    private void OnGadgetLeftUsedPerformed(InputAction.CallbackContext context)
+    {
+        gadgetLeftUsed = true;
+    }
+    private void OnGadgetLeftUsedCanceled(InputAction.CallbackContext context)
+    {
+        gadgetLeftUsed = false;
+    }
 }

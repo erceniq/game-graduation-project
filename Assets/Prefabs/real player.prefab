@@ -712,6 +712,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RobotPreview
   robotModel: {fileID: 3646276363530955703}
   rotationSpeed: 0.4
+--- !u!1 &1305411446396075117
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 332300891461496543}
+  m_Layer: 10
+  m_Name: Grenade Launcher
+  m_TagString: Untagged
+  m_Icon: {fileID: 5132851093641282708, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &332300891461496543
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1305411446396075117}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.2, z: 1.22}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3646276363530955703}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1329293452459091759
 GameObject:
   m_ObjectHideFlags: 0
@@ -4451,7 +4482,9 @@ GameObject:
   - component: {fileID: 1278917221953394466}
   - component: {fileID: 2947595350572779041}
   - component: {fileID: 6343340811425154607}
+  - component: {fileID: 134622356505528306}
   - component: {fileID: 6353369722654222457}
+  - component: {fileID: 804027586073259620}
   m_Layer: 10
   m_Name: real player
   m_TagString: Untagged
@@ -4475,6 +4508,7 @@ Transform:
   - {fileID: 6721506527911411306}
   - {fileID: 2155809681815969695}
   - {fileID: 6943024039403012344}
+  - {fileID: 332300891461496543}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!33 &8185638163210922671
@@ -4577,6 +4611,8 @@ MonoBehaviour:
   pressed2: 0
   pressed3: 0
   pressed4: 0
+  gadgetRightUsed: 0
+  gadgetLeftUsed: 0
 --- !u!114 &2143657259993249024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4710,7 +4746,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 11400000, guid: 33b1c6899d600e8469cf3144792d3f68, type: 2}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 33b1c6899d600e8469cf3144792d3f68, type: 2}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -4731,10 +4767,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f31322182ddaf4a4dbb6f34585136c2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationSwitch
-  baseIdleLeft: {fileID: 4826819168657222022, guid: 83fb4441948e11446b07ee123aa35437, type: 3}
-  baseIdleRight: {fileID: 4826819168657222022, guid: 83fb4441948e11446b07ee123aa35437, type: 3}
-  baseRun: {fileID: 7525162279187787403, guid: 83fb4441948e11446b07ee123aa35437, type: 3}
-  baseSprint: {fileID: 5544626550522170664, guid: 83fb4441948e11446b07ee123aa35437, type: 3}
+  baseIdleLeft: {fileID: -1490834058512520683, guid: 7ec89878a1ba39742bd5b721de2bea11, type: 3}
+  baseIdleRight: {fileID: 4826819168657222022, guid: 7ec89878a1ba39742bd5b721de2bea11, type: 3}
+  baseRun: {fileID: 8287080308647064654, guid: 7ec89878a1ba39742bd5b721de2bea11, type: 3}
+  baseSprint: {fileID: 5544626550522170664, guid: 7ec89878a1ba39742bd5b721de2bea11, type: 3}
+--- !u!114 &134622356505528306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7518222703498653027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85e169e8a893aa6409e5ea9de1089d62, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrenadeLauncher
 --- !u!82 &6353369722654222457
 AudioSource:
   m_ObjectHideFlags: 0
@@ -4832,6 +4880,23 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &804027586073259620
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7518222703498653027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fe30f63eba35b54b8ae7addbdc86de9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerGadget
+  grenadeLauncherTip: {fileID: 332300891461496543}
+  grenadePrefab: {fileID: 7310710589268357101, guid: 5f74007315df4454492a0d9cc31ee2b9, type: 3}
+  grenadeExplosionTimer: 0
+  grenadeLauncherFireRate: 0
+  grenadeLauncher: {fileID: 11400000, guid: bbb23e059bb0b1b4594918e43a06a3a2, type: 2}
 --- !u!1 &7600066483772648823
 GameObject:
   m_ObjectHideFlags: 0
