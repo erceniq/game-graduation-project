@@ -3,43 +3,62 @@ using UnityEngine;
 public class PlayerGadget : MonoBehaviour
 {
     private PlayerUpgrades playerUpgrades;
-    private PlayerInputHandler InputHandler;
+    private PlayerInputHandler inputHandler;
+    private PlayerEnergy playerEnergy;
+
+
+
+
+
+    public float gadgetFireRate = 2f;
+    public float gadgetTimer;
 
     [Header("Grenade Launcher")]
     public Transform grenadeLauncherTip;
     public GameObject grenadePrefab;
-    public float grenadeLauncherFireRate=2f;
-    public float grenadeLauncherTimer;
+    
     public PlayerAbilityUnlocks grenadeLauncher;
 
-    
 
+    bool gadgetUsed;
 
     private void Start()
     {
-        InputHandler= GetComponent<PlayerInputHandler>();
+        inputHandler= GetComponent<PlayerInputHandler>();
         playerUpgrades = GetComponent<PlayerUpgrades>();
+        playerEnergy = GetComponent<PlayerEnergy>();
     }
 
     private void Update()
     {
+        if (inputHandler.gadgetRightUsed)
+        {
+            inputHandler.ConsumeGadgetRight();
+            if (gadgetTimer <= Time.time)
+            {
+                gadgetUsed = true;
+            }
+            
+        }
         GadgetUse();
     }
 
 
     private void GadgetUse()
     {
-        if (InputHandler.gadgetRightUsed)
-        {
-            //deðiþecek
+        
             
-            
+            if (gadgetUsed)
+            {//deðiþecek
+                playerEnergy.EnergyUsage(grenadeLauncher.energyCost); //sonrasýnda tek tek olmayan versiyonu yaz
+
 
                 LaunchGrenade();
-            
+                gadgetUsed = false;
+            }
             
 
-        }
+        
     }
 
     
@@ -54,10 +73,10 @@ public class PlayerGadget : MonoBehaviour
 
     public void LaunchGrenade()
     {
-        if (grenadeLauncherTimer > Time.time) return; 
+        if (gadgetTimer > Time.time) return; 
         GameObject grenade = Instantiate(grenadePrefab, grenadeLauncherTip.position, Quaternion.identity);
         Grenade grenadeScript = grenade.GetComponent<Grenade>();
         grenadeScript.Shoot(grenadeLauncherTip.forward);
-        grenadeLauncherTimer = Time.time +grenadeLauncherFireRate ;
+        gadgetTimer = Time.time +gadgetFireRate ;
     }
 }

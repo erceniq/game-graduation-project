@@ -14,7 +14,7 @@ public enum MovementState
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Essentials")]
-    
+    PlayerEnergy playerEnergy;
     PlayerInputHandler inputHandler;
     CharacterController controller;
     public MovementState currentState = MovementState.Grounded;
@@ -98,6 +98,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Start()
     {
+        playerEnergy =GetComponent<PlayerEnergy>();
         playerUpgrades = GetComponent<PlayerUpgrades>();
         playerAnimator =GetComponentInChildren<Animator>();    
         playerGun=GetComponentInChildren<PlayerGun>();
@@ -118,6 +119,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (inputHandler.dodgePressed)
         {
+            playerEnergy.EnergyUsage(dodge.energyCost);
             inputHandler.ConsumeDodge();
             dodgeTimer = Time.time + invincibilityTime;
             dodgeTimerGoing = true;

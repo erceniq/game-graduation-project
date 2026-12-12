@@ -6,6 +6,7 @@ public class PlayerAbilityUnlocks : ScriptableObject
     public string abilityName;
     public string description;
     public float energyCost ;
+    public float abilityCoolDown;
     public Sprite abilityIcon;
     public int abilityId;
 

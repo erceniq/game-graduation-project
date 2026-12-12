@@ -137,7 +137,7 @@ public class PlayerEnergy : MonoBehaviour
         }
     }
 
-    public void GunEnergyUsage(float energycost)
+    public void EnergyUsage(float energycost)
     {
         Debug.Log("real");
         currentEnergy  -= energycost;

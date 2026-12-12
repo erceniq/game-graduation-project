@@ -156,7 +156,7 @@ public class PlayerGun : MonoBehaviour
             lastShotTime = Time.time;
 
 
-            playerEnergy.GunEnergyUsage(guns.gunEnergyDrain);
+            playerEnergy.EnergyUsage(guns.gunEnergyDrain);
             audioSource.PlayOneShot(guns.gunSound);
 
             currentGunPenaltyTime = Time.time + guns.gunMovementPenaltyTimer;

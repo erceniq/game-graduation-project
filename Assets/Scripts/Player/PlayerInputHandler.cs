@@ -315,4 +315,11 @@ public class PlayerInputHandler : MonoBehaviour
     {
         gadgetLeftUsed = false;
     }
+
+
+
+    public void ConsumeGadgetRight()
+    {
+        gadgetRightUsed=false;
+    }
 }
