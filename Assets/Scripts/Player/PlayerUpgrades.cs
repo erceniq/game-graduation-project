@@ -46,4 +46,22 @@ public class PlayerUpgrades : MonoBehaviour
         newPart.gameObject.SetActive(true);
     }
 
+    public void ShoulderRightEquip(int index)
+    {
+        Transform previousPart = playerModel.Find(shoulderRightUpgrade.abilityName.Trim());
+        previousPart.gameObject.SetActive(false);
+        shoulderRightUpgrade = abilityList[index];
+        Transform newPart = playerModel.Find(shoulderRightUpgrade.abilityName.Trim());
+        newPart.gameObject.SetActive(true);
+    }
+    public void ShoulderLeftEquip(int index)
+    {
+        Transform previousPart = playerModel.Find(shoulderLeftUpgrade.abilityName.Trim());
+        previousPart.gameObject.SetActive(false);
+
+        shoulderLeftUpgrade = abilityList[index];
+        Transform newPart = playerModel.Find(shoulderLeftUpgrade.abilityName.Trim());
+        newPart.gameObject.SetActive(true);
+    }
+
 }

@@ -79,7 +79,7 @@ public class SlotChangeUI : MonoBehaviour
 
                 break;
 
-            case "":
+            case "Flash Step":
                 legSlot.GetComponent<Image>().sprite = button.gameObject.GetComponent<Image>().sprite;
                 upgrades.LegEquip(2);
                 break;

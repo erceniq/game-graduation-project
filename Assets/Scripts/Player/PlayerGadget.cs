@@ -6,6 +6,8 @@ public class PlayerGadget : MonoBehaviour
     private PlayerInputHandler inputHandler;
     private PlayerEnergy playerEnergy;
 
+    PlayerAbilityUnlocks leftShoulder;
+    PlayerAbilityUnlocks rightShoulder;
 
 
 
@@ -20,7 +22,7 @@ public class PlayerGadget : MonoBehaviour
     public PlayerAbilityUnlocks grenadeLauncher;
 
 
-    bool gadgetUsed;
+    bool gadgetRightUsed;
 
     private void Start()
     {
@@ -36,7 +38,7 @@ public class PlayerGadget : MonoBehaviour
             inputHandler.ConsumeGadgetRight();
             if (gadgetTimer <= Time.time)
             {
-                gadgetUsed = true;
+                gadgetRightUsed = true;
             }
             
         }
@@ -48,13 +50,15 @@ public class PlayerGadget : MonoBehaviour
     {
         
             
-            if (gadgetUsed)
+            if (gadgetRightUsed)
             {//deðiþecek
+                
+
                 playerEnergy.EnergyUsage(grenadeLauncher.energyCost); //sonrasýnda tek tek olmayan versiyonu yaz
 
 
                 LaunchGrenade();
-                gadgetUsed = false;
+                gadgetRightUsed = false;
             }
             
 
@@ -62,6 +66,11 @@ public class PlayerGadget : MonoBehaviour
     }
 
     
+    public void GadgetEquip() { }
+
+
+
+
     public bool CanUseGrenadeLauncher()
     {
         return grenadeLauncher != null && grenadeLauncher.isUnlocked && 
