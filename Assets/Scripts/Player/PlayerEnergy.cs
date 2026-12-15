@@ -21,7 +21,7 @@ public class PlayerEnergy : MonoBehaviour
 
 
 
-    public PlayerAbilityUnlocks sprint;
+    
 
     [Header("UI Reference")]
     public TextMeshProUGUI energyText;
@@ -30,13 +30,14 @@ public class PlayerEnergy : MonoBehaviour
 
 
 
-    [Header("Reference")]
-    public PlayerMovement playerMovement;
-
+    PlayerMovement playerMovement;
+    PlayerUpgrades playerUpgrades;
 
 
     private void Start()
     {
+        playerUpgrades = GetComponent<PlayerUpgrades>();
+        playerMovement = GetComponent<PlayerMovement>();
         autoEnergyGain= normalEnergyGain;
         ENBar.gameObject.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", 1.0f);
 
@@ -112,7 +113,7 @@ public class PlayerEnergy : MonoBehaviour
         if (playerMovement.isSprinting)
         {
             if (currentEnergy <= 0) return;
-            currentEnergy = currentEnergy-sprint.energyCost*Time.deltaTime;
+            currentEnergy = currentEnergy - playerUpgrades.abilityList[1].energyCost*Time.deltaTime;
         }
 
         
@@ -143,4 +144,6 @@ public class PlayerEnergy : MonoBehaviour
         currentEnergy  -= energycost;
         UpdateEnergyUI();
     }
+
+    
 }

@@ -16,7 +16,10 @@ public class Missile : MonoBehaviour
 
     private void FixedUpdate()
     {
-        /*
+        if (target == null) return;
+
+
+        /* ьз boyutlu hareket
         Vector3 forward = rb.rotation * Vector3.forward;
         rb.linearVelocity = forward * speed;
         Vector3 direction = (target.position - rb.position).normalized;

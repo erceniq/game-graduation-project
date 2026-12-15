@@ -26,7 +26,7 @@ public class PlayerMovement : MonoBehaviour
     PlayerUpgrades playerUpgrades;
 
     [Header("Gun")]
-    public Guns guns;
+    Guns guns;
     PlayerGun playerGun;
 
 
@@ -36,7 +36,7 @@ public class PlayerMovement : MonoBehaviour
     AnimatorStateInfo currentAnimation;
 
     [Header("Camera")]
-    public CinemachineCamera playerCamera;
+
 
 
     [Header("LayerMasks")]
@@ -105,7 +105,6 @@ public class PlayerMovement : MonoBehaviour
     public PlayerAbilityUnlocks dodge;
     public PlayerAbilityUnlocks strongJump;
 
-    public SaveStation sst;
 
 
     private void Start()
@@ -116,7 +115,6 @@ public class PlayerMovement : MonoBehaviour
         playerGun=GetComponentInChildren<PlayerGun>();
         inputHandler = GetComponent<PlayerInputHandler>();
         controller = GetComponent<CharacterController>();
-        sst = FindAnyObjectByType<SaveStation>();
     }
     private void FixedUpdate()
     {
