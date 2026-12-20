@@ -31,8 +31,16 @@ public class PlayerGadget : MonoBehaviour
     public float missileRadius=5f;
     Transform missileTarget;
 
+
+
+    [Header("Electric Shock")]
+    PlayerAbilityUnlocks electricShock;
+    public GameObject shockPrefab;
+
+
     bool gadgetRightUsed;
     bool gadgetLeftUsed;
+    bool gadgetBackUsed;
     private void Start()
     {
         characterController = GetComponent<CharacterController>();
@@ -48,7 +56,7 @@ public class PlayerGadget : MonoBehaviour
     {
         if (inputHandler.gadgetRightUsed)
         {
-            inputHandler.ConsumeGadgetRight();
+            if (rightShoulder != missileLauncher) { inputHandler.ConsumeGadgetRight(); }
             if (gadgetTimer <= Time.time)
             {
                 gadgetRightUsed = true;
@@ -58,7 +66,7 @@ public class PlayerGadget : MonoBehaviour
 
         if (inputHandler.gadgetLeftUsed)
         {
-            inputHandler.ConsumeGadgetLeft();
+            if (leftShoulder != missileLauncher) { inputHandler.ConsumeGadgetLeft(); }
             if (gadgetTimer2 <= Time.time)
             {
                 gadgetLeftUsed = true;

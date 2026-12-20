@@ -418,6 +418,16 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""GadgetBack"",
+                    ""type"": ""Button"",
+                    ""id"": ""a42d9801-ba8e-460a-9ff7-fa8a7c90bfed"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -440,6 +450,17 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""GadgetLeft"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ebdef793-213a-4efd-ae37-e3081f2b11d0"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""GadgetBack"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -471,6 +492,7 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
         m_Gadget = asset.FindActionMap("Gadget", throwIfNotFound: true);
         m_Gadget_GadgetRight = m_Gadget.FindAction("GadgetRight", throwIfNotFound: true);
         m_Gadget_GadgetLeft = m_Gadget.FindAction("GadgetLeft", throwIfNotFound: true);
+        m_Gadget_GadgetBack = m_Gadget.FindAction("GadgetBack", throwIfNotFound: true);
     }
 
     ~@PlayerInputActions()
@@ -1018,6 +1040,7 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
     private List<IGadgetActions> m_GadgetActionsCallbackInterfaces = new List<IGadgetActions>();
     private readonly InputAction m_Gadget_GadgetRight;
     private readonly InputAction m_Gadget_GadgetLeft;
+    private readonly InputAction m_Gadget_GadgetBack;
     /// <summary>
     /// Provides access to input actions defined in input action map "Gadget".
     /// </summary>
@@ -1037,6 +1060,10 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Gadget/GadgetLeft".
         /// </summary>
         public InputAction @GadgetLeft => m_Wrapper.m_Gadget_GadgetLeft;
+        /// <summary>
+        /// Provides access to the underlying input action "Gadget/GadgetBack".
+        /// </summary>
+        public InputAction @GadgetBack => m_Wrapper.m_Gadget_GadgetBack;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -1069,6 +1096,9 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
             @GadgetLeft.started += instance.OnGadgetLeft;
             @GadgetLeft.performed += instance.OnGadgetLeft;
             @GadgetLeft.canceled += instance.OnGadgetLeft;
+            @GadgetBack.started += instance.OnGadgetBack;
+            @GadgetBack.performed += instance.OnGadgetBack;
+            @GadgetBack.canceled += instance.OnGadgetBack;
         }
 
         /// <summary>
@@ -1086,6 +1116,9 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
             @GadgetLeft.started -= instance.OnGadgetLeft;
             @GadgetLeft.performed -= instance.OnGadgetLeft;
             @GadgetLeft.canceled -= instance.OnGadgetLeft;
+            @GadgetBack.started -= instance.OnGadgetBack;
+            @GadgetBack.performed -= instance.OnGadgetBack;
+            @GadgetBack.canceled -= instance.OnGadgetBack;
         }
 
         /// <summary>
@@ -1249,5 +1282,12 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnGadgetLeft(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "GadgetBack" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnGadgetBack(InputAction.CallbackContext context);
     }
 }

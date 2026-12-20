@@ -129,7 +129,8 @@ public class PlayerMovement : MonoBehaviour
 
         if (inputHandler.dodgePressed)
         {
-            playerEnergy.EnergyUsage(dodge.energyCost);
+            if(CanDodge()) playerEnergy.EnergyUsage(dodge.energyCost);
+
             inputHandler.ConsumeDodge();
             dodgeTimer = Time.time + invincibilityTime;
             dodgeTimerGoing = true;

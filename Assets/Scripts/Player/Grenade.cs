@@ -41,7 +41,12 @@ public class Grenade : MonoBehaviour
             if (hit.TryGetComponent(out EnemyHealth enemyHealth)) 
             {
                 enemyHealth.DamageEnemy(damage);
-            } ;
+            } 
+
+            if (hit.TryGetComponent(out BreakableWall breakableWall))
+            {
+                breakableWall.BreakWall();
+            }
 
         }
         exploded = true;

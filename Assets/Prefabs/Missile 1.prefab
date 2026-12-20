@@ -165,7 +165,7 @@ Rigidbody:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 1024
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 0
@@ -190,3 +190,4 @@ MonoBehaviour:
   rotationSpeed: 250
   frequency: 20
   offsetMultiplier: 1
+  timerSeconds: 0

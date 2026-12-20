@@ -332,6 +332,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "GadgetBack",
+                    "type": "Button",
+                    "id": "a42d9801-ba8e-460a-9ff7-fa8a7c90bfed",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -354,6 +364,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "GadgetLeft",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ebdef793-213a-4efd-ae37-e3081f2b11d0",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "GadgetBack",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

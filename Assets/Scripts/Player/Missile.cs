@@ -1,3 +1,4 @@
+using System;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -8,18 +9,33 @@ public class Missile : MonoBehaviour
     public float rotationSpeed = 30f;
     public float frequency = 1f;
     public float offsetMultiplier = 1f;
+    public float timerSeconds;
+    float timer=0f;
+    ParticleSystem explosionEffect;
     Rigidbody rb;
     private void Start()
     {
         rb = GetComponent<Rigidbody>();
     }
+    private void Update()
+    {
+        if (timer <= Time.time && timer > 0f)
+        {
+            DeleteRemains();
+        }
+    }
+
+    private void DeleteRemains()
+    {
+        throw new NotImplementedException();
+    }
 
     private void FixedUpdate()
     {
         if (target == null) return;
+        if (rb.isKinematic) return;
 
-
-        /* ьз boyutlu hareket
+        
         Vector3 forward = rb.rotation * Vector3.forward;
         rb.linearVelocity = forward * speed;
         Vector3 direction = (target.position - rb.position).normalized;
@@ -32,9 +48,9 @@ public class Missile : MonoBehaviour
             var rotation = Quaternion.LookRotation(finalDirection);
             Quaternion rotation2 = Quaternion.RotateTowards(rb.rotation, rotation, rotationSpeed * Time.fixedDeltaTime);
             Vector3 finalRotation = rotation2.eulerAngles;
-            rb.MoveRotation(Quaternion.Euler(finalRotation.x,0f,0f ));
+            rb.MoveRotation(Quaternion.Euler(0f, finalRotation.y, 0f ));
         }
-        */
+        /*
         Vector3 forward = rb.rotation * Vector3.forward;
         rb.linearVelocity = forward * speed;
         Vector3 direction = (target.position - rb.position).normalized;
@@ -48,6 +64,15 @@ public class Missile : MonoBehaviour
             Quaternion rotation2 = Quaternion.RotateTowards(rb.rotation, rotation, rotationSpeed * Time.fixedDeltaTime);
             rb.MoveRotation(rotation2);
         }
+        */
+    }
 
+    private void OnCollisionEnter(Collision collision)
+    {
+        rb.isKinematic = true;
+        //damage
+        
+        MeshRenderer meshRenderer = GetComponentInChildren<MeshRenderer>();
+        meshRenderer.enabled = false;
     }
 }
