@@ -12,7 +12,8 @@ public class BreakableWall : MonoBehaviour
         meshRenderer.enabled = false;
         for (int i = 0; i < transform.childCount; i++)
         {
-            transform.GetChild(i).gameObject.SetActive(true);
+            Collider col = transform.GetChild(i).GetComponent<Collider>();
+            col.enabled = true;
             if (transform.GetChild(i).TryGetComponent<Rigidbody>(out Rigidbody rb))
             {
 

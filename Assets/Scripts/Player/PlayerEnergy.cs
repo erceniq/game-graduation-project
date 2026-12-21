@@ -11,6 +11,7 @@ public class PlayerEnergy : MonoBehaviour
 {
     [Header("Energy")]
     public float maxEnergy;
+    public float defaultEnergy=100f;
     public float firstThresholdEnergy;
     public float SecondTresholdEnergy;
     public float currentEnergy;
@@ -32,16 +33,17 @@ public class PlayerEnergy : MonoBehaviour
 
     PlayerMovement playerMovement;
     PlayerUpgrades playerUpgrades;
-
+    PlayerCores playerCores;
 
     private void Start()
     {
+        playerCores= GetComponent<PlayerCores>();
         playerUpgrades = GetComponent<PlayerUpgrades>();
         playerMovement = GetComponent<PlayerMovement>();
-        autoEnergyGain= normalEnergyGain;
+        autoEnergyGain= normalEnergyGain+playerCores.maxEnergyGain;
         ENBar.gameObject.GetComponent<SkinnedMeshRenderer>().materials[1].SetFloat("_Fill", 1.0f);
-
-
+        maxEnergy = defaultEnergy + playerCores.maxEnergy;
+        currentEnergy= maxEnergy;
     }
 
 
@@ -62,12 +64,12 @@ public class PlayerEnergy : MonoBehaviour
             case EnergyLevel.Normal:
                 playerMovement.speedMultiplier = 1.0f;
                 playerMovement.jumpMultiplier = 1.0f;
-                autoEnergyGain = normalEnergyGain;
+                autoEnergyGain = normalEnergyGain+playerCores.maxEnergyGain;
                 break;
             case EnergyLevel.Low:
                 playerMovement.speedMultiplier = 0.5f;
                 playerMovement.jumpMultiplier = 0.7f;
-                autoEnergyGain = normalEnergyGain / 2;
+                autoEnergyGain = autoEnergyGain / 2;
                 break;
             case EnergyLevel.Zero:
                 playerMovement.speedMultiplier = 0f;

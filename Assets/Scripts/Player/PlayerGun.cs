@@ -11,6 +11,7 @@ public class PlayerGun : MonoBehaviour
     PlayerInputHandler inputHandler;
     PlayerEnergy playerEnergy;
     public LayerMask enemyLayer;
+    PlayerCores playerCores;
 
     [Header("Arm Movement")]
     public Transform shoulderPivot;
@@ -41,6 +42,7 @@ public class PlayerGun : MonoBehaviour
     public float textMultiplier=1f;
     private void Start()
     {
+        playerCores = GetComponent<PlayerCores>();
         audioSource = GetComponent<AudioSource>();
         inputHandler = GetComponent<PlayerInputHandler>();
         playerEnergy = GetComponent<PlayerEnergy>();
@@ -179,7 +181,7 @@ public class PlayerGun : MonoBehaviour
 
                         float hitDistance = Vector3.Distance(gunTip.position, hit.point);
                         TextMeshPro damageTextEffect = Instantiate(damageText, hit.point + Vector3.up * 0.3f, Quaternion.identity);
-                        float gunDamageFinal = Mathf.RoundToInt(guns.gunDamage - (guns.gunDamage * ((0f + hitDistance) / (guns.gunRange * 2f))));
+                        float gunDamageFinal = Mathf.RoundToInt((1f+playerCores.maxDamage)*(guns.gunDamage - (guns.gunDamage * ((0f + hitDistance) / (guns.gunRange * 2f)))));
                         float fontSize = Mathf.Clamp(gunDamageFinal * 3f, 4f, 20f);
                         damageTextEffect.fontSize = fontSize * textMultiplier;
                         damageTextEffect.text = gunDamageFinal.ToString();
