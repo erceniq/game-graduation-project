@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class PlayerGadget : MonoBehaviour
@@ -10,13 +11,14 @@ public class PlayerGadget : MonoBehaviour
 
     PlayerAbilityUnlocks leftShoulder;
     PlayerAbilityUnlocks rightShoulder;
-
+    PlayerAbilityUnlocks back;
 
 
 
 
     float gadgetTimer;
     float gadgetTimer2;
+    float gadgetTimer3;
 
     [Header("Grenade Launcher")]
     public Transform grenadeLauncherTip;
@@ -36,6 +38,9 @@ public class PlayerGadget : MonoBehaviour
     [Header("Electric Shock")]
     PlayerAbilityUnlocks electricShock;
     public GameObject shockPrefab;
+    [Header("Sonar")]
+    PlayerAbilityUnlocks sonar;
+    SphereCollider sphereCollider;
 
 
     bool gadgetRightUsed;
@@ -47,9 +52,11 @@ public class PlayerGadget : MonoBehaviour
         inputHandler= GetComponent<PlayerInputHandler>();
         playerUpgrades = GetComponent<PlayerUpgrades>();
         playerEnergy = GetComponent<PlayerEnergy>();
-
+        sphereCollider = GetComponent<SphereCollider>();
         missileLauncher = playerUpgrades.abilityList[10];
         grenadeLauncher = playerUpgrades.abilityList[9];
+        electricShock = playerUpgrades.abilityList[6];
+        sonar = playerUpgrades.abilityList[7];
     }
 
     private void Update()
@@ -72,7 +79,28 @@ public class PlayerGadget : MonoBehaviour
                 gadgetLeftUsed = true;
             }
         }
-        GadgetUse();
+
+        if (inputHandler.gadgetBackUsed)
+        {
+            if (back != sonar) {inputHandler.ConsumeGadgetBack(); }
+            
+            if (gadgetTimer3 <= Time.time)
+            {
+                gadgetBackUsed = true;
+            }
+        }
+        if (back == sonar && inputHandler.gadgetBackUsed)
+        { sphereCollider.enabled = true;
+            sphereCollider.radius=4.5f;
+
+        }
+        else
+        {
+            sphereCollider.enabled = false;
+            sphereCollider.radius = 0f;
+        }
+
+            GadgetUse();
     }
 
 
@@ -88,9 +116,31 @@ public class PlayerGadget : MonoBehaviour
             UseGadgetLeft();
             gadgetLeftUsed = false;
         }
+        if (gadgetBackUsed)
+        {
+            UseGadgetBack();
+            gadgetBackUsed = false;
+        }
     }
 
-    
+    private void UseGadgetBack()
+    {
+        switch (playerUpgrades.backUpgrade.abilityId)
+        {
+            case 4:
+                return;
+            case 6:
+                if (!CanUseElectricShock()) break;
+                ElectricShock();
+                break;
+            case 7:
+                if (!CanUseSonar()) break;
+                Sonar();
+                break;
+        }
+           
+    }
+
     public void UseGadgetRight()
     {
 
@@ -100,12 +150,11 @@ public class PlayerGadget : MonoBehaviour
                 return;
             case 9:
                 if (!CanUseGrenadeLauncher()) break;
-                playerEnergy.EnergyUsage(playerUpgrades.shoulderRightUpgrade.energyCost);
                 LaunchGrenade();
                 break;
             case 10:
                 if (!CanUseMissileLauncher()) break;
-                playerEnergy.EnergyUsage(playerUpgrades.shoulderRightUpgrade.energyCost);
+                
                 LaunchMissile();
                 break;
         }
@@ -123,12 +172,10 @@ public class PlayerGadget : MonoBehaviour
                 return;
             case 9:
                 if (!CanUseGrenadeLauncher()) break;
-                playerEnergy.EnergyUsage(playerUpgrades.shoulderLeftUpgrade.energyCost);
                 LaunchGrenade();
                 break;
             case 10:
                 if (!CanUseMissileLauncher()) break;
-
                 LaunchMissile();
                 break;
         }
@@ -136,9 +183,43 @@ public class PlayerGadget : MonoBehaviour
 
 
     }
+     bool CanUseElectricShock()
+    {
+        if (playerUpgrades.backUpgrade.abilityId == 6) { back = electricShock; }
 
 
-    public bool CanUseGrenadeLauncher()
+        return electricShock != null && electricShock.isUnlocked &&
+            playerUpgrades.backUpgrade.abilityId == 6;
+    }
+    void ElectricShock()
+    {
+        if (gadgetTimer3 > Time.time) return;
+        playerEnergy.EnergyUsage(electricShock.energyCost);
+
+        GameObject shock = Instantiate(shockPrefab,transform.TransformPoint( characterController.center), Quaternion.identity, transform);
+        Shock shockScript = shock.GetComponent<Shock>();
+        gadgetTimer3= Time.time+electricShock.abilityCoolDown;
+
+    }
+
+
+    bool CanUseSonar()
+    {
+        if (playerUpgrades.backUpgrade.abilityId == 7) { back = sonar; }
+
+
+        return sonar != null && sonar.isUnlocked &&
+            playerUpgrades.backUpgrade.abilityId == 7;
+    }
+    void Sonar()
+    {
+        
+        playerEnergy.EnergyUsage(sonar.energyCost*Time.deltaTime);
+        
+
+    }
+
+    bool CanUseGrenadeLauncher()
     {
 
         if(playerUpgrades.shoulderRightUpgrade.abilityId == 9) { rightShoulder = grenadeLauncher; }
@@ -152,7 +233,7 @@ public class PlayerGadget : MonoBehaviour
 
 
 
-    public void LaunchGrenade()
+    void LaunchGrenade()
     {
         if (rightShoulder == grenadeLauncher)
         {
@@ -162,6 +243,8 @@ public class PlayerGadget : MonoBehaviour
         {
             if (gadgetTimer2 > Time.time) return;
         }
+        playerEnergy.EnergyUsage(grenadeLauncher.energyCost);
+
         GameObject grenade = Instantiate(grenadePrefab, grenadeLauncherTip.position, Quaternion.identity);
         Grenade grenadeScript = grenade.GetComponent<Grenade>();
         grenadeScript.Shoot(grenadeLauncherTip.forward);
@@ -175,7 +258,7 @@ public class PlayerGadget : MonoBehaviour
         }
     }
 
-    public bool CanUseMissileLauncher()
+     bool CanUseMissileLauncher()
     {
         if (playerUpgrades.shoulderRightUpgrade.abilityId == 10) { rightShoulder = missileLauncher; }
         else if (playerUpgrades.shoulderLeftUpgrade.abilityId == 10) { leftShoulder = missileLauncher; }
@@ -185,7 +268,7 @@ public class PlayerGadget : MonoBehaviour
             playerUpgrades.shoulderLeftUpgrade.abilityId == 10);
     }
 
-    public void LaunchMissile()
+    void LaunchMissile()
     {
 
         if (rightShoulder == missileLauncher)
@@ -224,7 +307,7 @@ public class PlayerGadget : MonoBehaviour
             return;
         }
 
-        playerEnergy.EnergyUsage(playerUpgrades.shoulderLeftUpgrade.energyCost);
+        playerEnergy.EnergyUsage(missileLauncher.energyCost);
         GameObject missile = Instantiate(missilePrefab, missileLauncherTip.position, missileLauncherTip.rotation);
         Missile missileScript = missile.GetComponent<Missile>();
         if (missileScript != null)

@@ -3,12 +3,16 @@ using UnityEngine;
 public class Test : MonoBehaviour
 {
 
-    public SphereCollider targetCollider;
+    SphereCollider targetCollider;
     public Material targetMaterial;
 
     private static readonly int SphereCenterID = Shader.PropertyToID("_sphereCenter");
     private static readonly int SphereRadiusID = Shader.PropertyToID("_sphereRadius");
 
+    private void Start()
+    {
+        targetCollider = GetComponent<SphereCollider>();
+    }
     private void Update()
     {
         if (targetCollider == null || targetMaterial == null) return;

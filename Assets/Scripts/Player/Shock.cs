@@ -13,6 +13,8 @@ public class Shock : MonoBehaviour
 
     private const float MinLifetime = 0.03f;
     private const float MaxLifetime = 0.57f;
+    bool maxScaleReached;
+    
 
     private void Awake()
     {
@@ -27,7 +29,14 @@ public class Shock : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (sphereCollider.radius >= radiusMax) return;
+        if (maxScaleReached) return;
+        if (sphereCollider.radius >= radiusMax)
+        {
+            maxScaleReached = true;
+            Destroy(this.gameObject, 1f);
+            return;
+        }
+        
 
         currentRadius += Time.fixedDeltaTime * scaleMultiplier;
         float clampedRadius = Mathf.Min(currentRadius, radiusMax);
@@ -44,12 +53,14 @@ public class Shock : MonoBehaviour
         {
             radiusMax = 0f;
             Debug.Log("bra");
+            Destroy(this.gameObject, 1f);
         }
 
         if (other.TryGetComponent<ElectricSwitch>(out ElectricSwitch electricSwitch))
         {
             radiusMax = 0f;
             electricSwitch.LightSwitch();
+            Destroy(this.gameObject, 1f);
         }
     }
 }

@@ -53,8 +53,8 @@ Material:
     m_Floats:
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _sphereRadius: 4.500001
+    - _sphereRadius: 0
     m_Colors:
-    - _sphereCenter: {r: 0, g: 1.18, b: 0, a: 0}
+    - _sphereCenter: {r: 12.324061, g: 5.0960183, b: 0.000000047125525, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
