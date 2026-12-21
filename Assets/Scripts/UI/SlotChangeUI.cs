@@ -113,6 +113,10 @@ public class SlotChangeUI : MonoBehaviour
                 legSlot.GetComponent<Image>().sprite = button.gameObject.GetComponent<Image>().sprite;
                 upgrades.LegEquip(2);
                 break;
+            case "Grasshopper":
+                legSlot.GetComponent<Image>().sprite = button.gameObject.GetComponent<Image>().sprite;
+                upgrades.LegEquip(3);
+                break;
 
         }
     }
@@ -134,8 +138,15 @@ public class SlotChangeUI : MonoBehaviour
                 upgrades.BackEquip(5);
                 break;
 
-            case "":
+            case "Electric Shock":
+                backSlot.GetComponent<Image>().sprite = button.gameObject.GetComponent<Image>().sprite;
 
+                upgrades.BackEquip(6);
+                break;
+            case "Sonar":
+                backSlot.GetComponent<Image>().sprite = button.gameObject.GetComponent<Image>().sprite;
+
+                upgrades.BackEquip(7);
                 break;
 
         }

@@ -30,8 +30,18 @@ public class PlayerUpgrades : MonoBehaviour
 
         
         legUpgrade = abilityList[index];
-        Transform newPart = playerModel.Find(legUpgrade.abilityName.Trim());
-        newPart.gameObject.SetActive(true);
+        
+        if(legUpgrade== abilityList[2]||legUpgrade == abilityList[3])
+        {
+            Transform newPart = playerModel.Find(abilityList[0].abilityName.Trim());
+            newPart.gameObject.SetActive(true);
+        }
+        else
+        {
+            Transform newPart = playerModel.Find(legUpgrade.abilityName.Trim());
+            newPart.gameObject.SetActive(true);
+        }
+            
         animationSwitch.EquipAnimations(abilityList[index]);
     }
     public void BackEquip(int index)
@@ -48,20 +58,20 @@ public class PlayerUpgrades : MonoBehaviour
 
     public void ShoulderRightEquip(int index)
     {
-        Transform previousPart = playerModel.Find(shoulderRightUpgrade.abilityName.Trim());
-        //previousPart.gameObject.SetActive(false);
+        Transform previousPart = playerModel.Find(shoulderRightUpgrade.abilityName.Trim()+" Right");
+        previousPart.gameObject.SetActive(false);
         shoulderRightUpgrade = abilityList[index];
-        //Transform newPart = playerModel.Find(shoulderRightUpgrade.abilityName.Trim());
-        //newPart.gameObject.SetActive(true);
+        Transform newPart = playerModel.Find(shoulderRightUpgrade.abilityName.Trim()+" Right");
+        newPart.gameObject.SetActive(true);
     }
     public void ShoulderLeftEquip(int index)
     {
-        Transform previousPart = playerModel.Find(shoulderLeftUpgrade.abilityName.Trim());
-        //previousPart.gameObject.SetActive(false);
+        Transform previousPart = playerModel.Find(shoulderLeftUpgrade.abilityName.Trim()+" Left");
+        previousPart.gameObject.SetActive(false);
 
         shoulderLeftUpgrade = abilityList[index];
-        //Transform newPart = playerModel.Find(shoulderLeftUpgrade.abilityName.Trim());
-        //newPart.gameObject.SetActive(true);
+        Transform newPart = playerModel.Find(shoulderLeftUpgrade.abilityName.Trim()+" Left");
+        newPart.gameObject.SetActive(true);
     }
 
 }

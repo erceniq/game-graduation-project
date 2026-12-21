@@ -304,8 +304,8 @@ public class PlayerMovement : MonoBehaviour
 
                 bool facingRight = transform.rotation.y > 0f;
 
-                if (inputMagnitude < 0.05f &&facingRight&& !currentAnimation.IsName("Right Idle") ) { playerAnimator.CrossFade("Right Idle", 0f, 0); }
-                if (inputMagnitude < 0.05f &&!facingRight && !currentAnimation.IsName("Left Idle")) { playerAnimator.CrossFade("Left Idle", 0f, 0); }
+                if (inputMagnitude < 0.05f &&facingRight&& (!currentAnimation.IsName("Right Idle")&&!isDodging )) { playerAnimator.CrossFade("Right Idle", 0f, 0); }
+                if (inputMagnitude < 0.05f &&!facingRight && (!currentAnimation.IsName("Left Idle")&& !isDodging)) { playerAnimator.CrossFade("Left Idle", 0f, 0); }
 
                     break;
 
@@ -419,6 +419,8 @@ public class PlayerMovement : MonoBehaviour
 
         if (isDodging)
         {
+            if(!currentAnimation.IsName("Dash")) playerAnimator.CrossFade("Dash", 0f, 0);
+
             inputHandler.SetInputEnabled(false);
             float direction = transform.rotation.y > 0f?1f:-1f;
             Vector3 targetVelocity = Vector3.right * direction *dodgeSpeed;
