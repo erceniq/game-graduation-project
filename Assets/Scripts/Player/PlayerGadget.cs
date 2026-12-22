@@ -53,6 +53,12 @@ public class PlayerGadget : MonoBehaviour
         playerUpgrades = GetComponent<PlayerUpgrades>();
         playerEnergy = GetComponent<PlayerEnergy>();
         sphereCollider = GetComponent<SphereCollider>();
+        if (sphereCollider == null)
+        {
+            sphereCollider = gameObject.AddComponent<SphereCollider>();
+            sphereCollider.isTrigger = true;
+            sphereCollider.enabled = false;
+        }
         missileLauncher = playerUpgrades.abilityList[10];
         grenadeLauncher = playerUpgrades.abilityList[9];
         electricShock = playerUpgrades.abilityList[6];
@@ -89,15 +95,18 @@ public class PlayerGadget : MonoBehaviour
                 gadgetBackUsed = true;
             }
         }
-        if (back == sonar && inputHandler.gadgetBackUsed)
-        { sphereCollider.enabled = true;
-            sphereCollider.radius=4.5f;
-
-        }
-        else
+        if (sphereCollider != null)
         {
-            sphereCollider.enabled = false;
-            sphereCollider.radius = 0f;
+            if (back == sonar && inputHandler.gadgetBackUsed)
+            {
+                sphereCollider.enabled = true;
+                sphereCollider.radius = 4.5f;
+            }
+            else
+            {
+                sphereCollider.enabled = false;
+                sphereCollider.radius = 0f;
+            }
         }
 
             GadgetUse();
