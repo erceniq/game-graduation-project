@@ -7594,11 +7594,11 @@ MonoBehaviour:
   - coreData: {fileID: 11400000, guid: e5d21cd9a1351ec4ca03f7fe5a65fdf1, type: 2}
     gridPosition: {x: 0, y: 0}
   - coreData: {fileID: 11400000, guid: e6f5ad5d973cdd142820b4cd039deddd, type: 2}
-    gridPosition: {x: 2, y: 2}
+    gridPosition: {x: 1, y: 5}
   - coreData: {fileID: 11400000, guid: 17904ebe1bb65734fb7117412b2fb8ab, type: 2}
     gridPosition: {x: 0, y: 3}
   - coreData: {fileID: 11400000, guid: 17904ebe1bb65734fb7117412b2fb8ab, type: 2}
-    gridPosition: {x: 1, y: 4}
+    gridPosition: {x: 1, y: 3}
   validPlacementColor: {r: 0, g: 1, b: 0, a: 0.3}
   invalidPlacementColor: {r: 1, g: 0, b: 0, a: 0.3}
   hoverColor: {r: 0.5, g: 0.5, b: 1, a: 0.25}
