@@ -9,6 +9,7 @@ public class Grenade : MonoBehaviour
     public float explosionTimer = 2f;
     public float prefabDeathTimer = 2f;
     Transform bomb;
+    public GameObject explosion;
     Rigidbody rb;
 
 
@@ -36,6 +37,8 @@ public class Grenade : MonoBehaviour
     private void Explosion()
     {
         if(exploded)return;
+        explosion.gameObject.SetActive(true);
+        rb.isKinematic = true;
         Collider[] hits = Physics.OverlapSphere(transform.position, explosionRadius);
         foreach (Collider hit in hits)
         {
@@ -54,6 +57,6 @@ public class Grenade : MonoBehaviour
 
         }
         exploded = true;
-        Destroy(gameObject, 1f);
+        Destroy(gameObject, 0.55f);
     }
 }
