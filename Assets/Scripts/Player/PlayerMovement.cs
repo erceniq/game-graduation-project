@@ -400,7 +400,10 @@ public class PlayerMovement : MonoBehaviour
 
         }
         Vector3 motion = new Vector3(0, playerVerticalVelocity, 0);
+
+        if(isDodging) motion = Vector3.zero;
         finalMovement = movementHorizontal + motion;
+        
         controller.Move(finalMovement * Time.fixedDeltaTime);
         jumpPower = Mathf.Clamp01(jumpPower);
 

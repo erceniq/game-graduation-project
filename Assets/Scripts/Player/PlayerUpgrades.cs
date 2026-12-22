@@ -31,7 +31,7 @@ public class PlayerUpgrades : MonoBehaviour
         
         legUpgrade = abilityList[index];
         
-        if(legUpgrade== abilityList[2]||legUpgrade == abilityList[3])
+        if(legUpgrade == abilityList[3])
         {
             Transform newPart = playerModel.Find(abilityList[0].abilityName.Trim());
             newPart.gameObject.SetActive(true);
