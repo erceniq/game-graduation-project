@@ -2,6 +2,7 @@ using Unity.Cinemachine;
 using Unity.VisualScripting;
 using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public enum MovementState
 {
@@ -13,7 +14,7 @@ public enum MovementState
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Essentials")]
-    
+    PlayerEnergy playerEnergy;
     PlayerInputHandler inputHandler;
     CharacterController controller;
     public MovementState currentState = MovementState.Grounded;
@@ -25,7 +26,7 @@ public class PlayerMovement : MonoBehaviour
     PlayerUpgrades playerUpgrades;
 
     [Header("Gun")]
-    public Guns guns;
+    Guns guns;
     PlayerGun playerGun;
 
 
@@ -35,7 +36,7 @@ public class PlayerMovement : MonoBehaviour
     AnimatorStateInfo currentAnimation;
 
     [Header("Camera")]
-    public CinemachineCamera playerCamera;
+
 
 
     [Header("LayerMasks")]
@@ -64,6 +65,7 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Jump")]
     public float jumpPower;
+    public float jumpPowerMax = 0.1f;
     public int jumpRemaining = 2;
     public float jumpPowerModifier = 70f;
     public float jumpMultiplier = 1f;
@@ -74,36 +76,64 @@ public class PlayerMovement : MonoBehaviour
     private const float COYOTE_TIME_DURATION = 0.15f;
     public bool hitHead;
     public float rayCastDistance = 1f;
+    private bool releasedEarly = false;
+    private bool reachedMaxCharge = false;
+
+
 
     [Header("Sprint")]
     public float sprintSpeedMultiplier = 1.6f;
     public bool isSprinting;
 
+
+    [Header("Dodge")]
+    public bool isDodging;
+    bool dodgeTimerGoing;
+    public float dodgeSpeed = 20f;
+    public float dodgeTimer;
+    public float invincibilityTime=1f;
+
+    [Header("Strong Jump")]
+    public float jumpDelay = 1f;
+    public float jumpDelayTimer;
+    bool isJumpDelayActive;
+    public float strongJumpPowerMax = 0.15f;
+
     [Header("Unlocks")]
     public PlayerAbilityUnlocks doubleJump;
     public PlayerAbilityUnlocks sprint;
+    public PlayerAbilityUnlocks dodge;
+    public PlayerAbilityUnlocks strongJump;
 
-    public SaveStation sst;
 
 
     private void Start()
     {
+        playerEnergy =GetComponent<PlayerEnergy>();
         playerUpgrades = GetComponent<PlayerUpgrades>();
         playerAnimator =GetComponentInChildren<Animator>();    
         playerGun=GetComponentInChildren<PlayerGun>();
         inputHandler = GetComponent<PlayerInputHandler>();
         controller = GetComponent<CharacterController>();
-        sst = FindAnyObjectByType<SaveStation>();
     }
     private void FixedUpdate()
     {
-        if (UIManager.Instance.currentGameState == GameState.UI) return;
+        if (UIManager.Instance != null && UIManager.Instance.currentGameState == GameState.UI) return;
 
         if (inputHandler.jumpPressed)
         {
             inputHandler.ConsumeJumpPress();
             jumpBufferTimer = JUMP_BUFFER_DURATION;
             jumpTimerGoing = true;
+        }
+
+        if (inputHandler.dodgePressed)
+        {
+            if(CanDodge()) playerEnergy.EnergyUsage(dodge.energyCost);
+
+            inputHandler.ConsumeDodge();
+            dodgeTimer = Time.time + invincibilityTime;
+            dodgeTimerGoing = true;
         }
         Timers();
         StateHandler();
@@ -125,6 +155,16 @@ public class PlayerMovement : MonoBehaviour
         return sprint != null && sprint.isUnlocked && playerUpgrades.legUpgrade.abilityId == 1 ;
     }
 
+    public bool CanDodge()
+    {
+        return dodge != null && dodge.isUnlocked &&playerUpgrades.legUpgrade.abilityId == 2 ;
+    }
+
+    public bool CanStrongJump()
+    {
+        return strongJump != null && strongJump.isUnlocked && playerUpgrades.legUpgrade.abilityId == 3 ;
+    }
+
     private void Timers()
     {
         if(coyoteTimer > 0f)
@@ -144,52 +184,105 @@ public class PlayerMovement : MonoBehaviour
             jumpTimerGoing = false;
 
         }
+        if (Time.time > dodgeTimer)
+        {
+            dodgeTimerGoing=false;
+            inputHandler.SetInputEnabled(true);
+        }
     }
     private void StateHandler()
     {
         switch (currentState)
         {
             case MovementState.Grounded:
+                bool isStrongJumping = CanStrongJump();
+
                 currentMaxSpeed = moveSpeedMax;
                 currentSmoothTime = smoothTime;
 
                 jumpRemaining = 2;
                 playerVerticalVelocity = groundedVerticalVelocity;
                 //holding jump button determines the power
-                if (inputHandler.jumpHeld && jumpPower < 0.1f)
+                
+
+
+                if (!isStrongJumping)
                 {
-                    jumpPower += Time.fixedDeltaTime;
+                    if (inputHandler.jumpHeld && jumpPower < jumpPowerMax)
+                    {
+                        jumpPower += Time.fixedDeltaTime;
+                    }
+
+                    releasedEarly = !inputHandler.jumpHeld && jumpPower > 0.001f;
+                    reachedMaxCharge = jumpPower >= jumpPowerMax;
+                    if (jumpTimerGoing && !inputHandler.jumpHeld && jumpPower < 0.001f)
+                    {
+                        //input buffer için
+
+                        playerAnimator.CrossFade("Jump", 0, 0);
+                        inputHandler.ConsumeJumpPress();
+                        jumpRemaining = 1;
+                        playerVerticalVelocity = 0.20f * jumpPowerModifier * jumpMultiplier;
+                        jumpPower = 0f;
+                        currentState = MovementState.Airborne;
+                        jumpBufferTimer = 0f;
+                        jumpTimerGoing = false;
+                        break;
+                    }
+                    else if ((releasedEarly || reachedMaxCharge) && jumpTimerGoing)
+                    {
+                        playerAnimator.CrossFade("Jump", 0, 0);
+                        jumpBufferTimer = 0f;
+                        jumpTimerGoing = false;
+                        inputHandler.ConsumeJumpPress();
+                        jumpRemaining = 1;
+                        playerVerticalVelocity = (0.10f + jumpPower) * jumpPowerModifier * jumpMultiplier;
+                        jumpPower = 0f;
+                        currentState = MovementState.Airborne;
+                        break;
+                    }
                 }
-
-                bool releasedEarly = !inputHandler.jumpHeld && jumpPower > 0.001f;
-                bool reachedMaxCharge = jumpPower >= 0.1f;
-
-                if (jumpTimerGoing && !inputHandler.jumpHeld && jumpPower < 0.001f)
+                else
                 {
+                    if (inputHandler.jumpHeld && jumpPower < strongJumpPowerMax)
+                    {
+                        jumpPower += Time.fixedDeltaTime;
+                        
+
+                    }
+                    releasedEarly = !inputHandler.jumpHeld && jumpPower > 0.001f;
+                    reachedMaxCharge = jumpPower >= strongJumpPowerMax;
 
 
-                    playerAnimator.CrossFade("Jump", 0, 0);
-                    inputHandler.ConsumeJumpPress();
-                    jumpRemaining = 1;
-                    playerVerticalVelocity = 0.20f * jumpPowerModifier*jumpMultiplier;
-                    jumpPower = 0f;
-                    currentState = MovementState.Airborne;
-                    jumpBufferTimer = 0f;
-                    jumpTimerGoing = false;
-                    break;
+                    if ((releasedEarly || reachedMaxCharge) && jumpTimerGoing && !isJumpDelayActive)
+                    {
+                        jumpDelayTimer = Time.time + jumpDelay;
+
+                        isJumpDelayActive = true;
+                    }
+                    if(isJumpDelayActive) inputHandler.controls.Movement.Move.Disable();
+
+                    if (isJumpDelayActive && Time.time >= jumpDelayTimer)
+                    {
+                        inputHandler.controls.Movement.Move.Enable();
+                        isJumpDelayActive = false;
+                        Debug.Log("jumoed");
+                        playerAnimator.CrossFade("Jump", 0, 0);
+                        jumpBufferTimer = 0f;
+                        jumpTimerGoing = false;
+                        inputHandler.ConsumeJumpPress();
+                        jumpRemaining = 1;
+                        playerVerticalVelocity = (0.10f + jumpPower) * jumpPowerModifier * jumpMultiplier;
+                        jumpPower = 0f;
+                        currentState = MovementState.Airborne;
+                        break;
+                    }
+
+
                 }
-                else if ((releasedEarly || reachedMaxCharge) && jumpTimerGoing)
-                {
-                    playerAnimator.CrossFade("Jump", 0, 0);
-                    jumpBufferTimer = 0f;
-                    jumpTimerGoing = false;
-                    inputHandler.ConsumeJumpPress();
-                    jumpRemaining = 1;
-                    playerVerticalVelocity = (0.10f + jumpPower) * jumpPowerModifier*jumpMultiplier;
-                    jumpPower = 0f;
-                    currentState = MovementState.Airborne;
-                    break;
-                }
+                
+
+                
 
                 
 
@@ -211,8 +304,8 @@ public class PlayerMovement : MonoBehaviour
 
                 bool facingRight = transform.rotation.y > 0f;
 
-                if (inputMagnitude < 0.05f &&facingRight&& !currentAnimation.IsName("Right Idle") ) { playerAnimator.CrossFade("Right Idle", 0f, 0); }
-                if (inputMagnitude < 0.05f &&!facingRight && !currentAnimation.IsName("Left Idle")) { playerAnimator.CrossFade("Left Idle", 0f, 0); }
+                if (inputMagnitude < 0.05f &&facingRight&& (!currentAnimation.IsName("Right Idle")&&!isDodging )) { playerAnimator.CrossFade("Right Idle", 0f, 0); }
+                if (inputMagnitude < 0.05f &&!facingRight && (!currentAnimation.IsName("Left Idle")&& !isDodging)) { playerAnimator.CrossFade("Left Idle", 0f, 0); }
 
                     break;
 
@@ -258,8 +351,8 @@ public class PlayerMovement : MonoBehaviour
     private void HorizontalMovement()
     {
         
-
         
+
         isSprinting = inputHandler.sprintHeld && inputHandler.moveInput.magnitude > 0.05f && CanSprint();
         
 
@@ -288,7 +381,11 @@ public class PlayerMovement : MonoBehaviour
 
         movementHorizontal = Vector3.SmoothDamp(movementHorizontal, targetVelocity, ref smoothMoveVelocity, currentSmoothTime, Mathf.Infinity, Time.fixedDeltaTime);
         movementHorizontal.z = 0f;
+        DodgeCheck();
     }
+
+
+
 
 
 
@@ -303,7 +400,10 @@ public class PlayerMovement : MonoBehaviour
 
         }
         Vector3 motion = new Vector3(0, playerVerticalVelocity, 0);
+
+        if(isDodging) motion = Vector3.zero;
         finalMovement = movementHorizontal + motion;
+        
         controller.Move(finalMovement * Time.fixedDeltaTime);
         jumpPower = Mathf.Clamp01(jumpPower);
 
@@ -312,6 +412,25 @@ public class PlayerMovement : MonoBehaviour
 
     }
 
+
+    
+    
+
+    private void DodgeCheck()
+    {
+        isDodging = dodgeTimerGoing && CanDodge();
+
+        if (isDodging)
+        {
+            if(!currentAnimation.IsName("Dash")) playerAnimator.CrossFade("Dash", 0f, 0);
+
+            inputHandler.SetInputEnabled(false);
+            float direction = transform.rotation.y > 0f?1f:-1f;
+            Vector3 targetVelocity = Vector3.right * direction *dodgeSpeed;
+            movementHorizontal = Vector3.SmoothDamp(movementHorizontal, targetVelocity, ref smoothMoveVelocity, currentSmoothTime, Mathf.Infinity, Time.fixedDeltaTime);
+        }
+        
+    }
 
     private void HeadHit()
     {

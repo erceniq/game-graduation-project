@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 public class PlayerInputHandler : MonoBehaviour
 {
-    private PlayerInputActions controls;
+    public PlayerInputActions controls;
     //movement
     public bool isInputEnabled { get; private set; } = true;
 
@@ -15,6 +15,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     public bool sprintHeld { get; private set; }
 
+    public bool dodgePressed { get; private set; }
     //interaction
 
     public bool interacted;
@@ -28,6 +29,11 @@ public class PlayerInputHandler : MonoBehaviour
     public bool pressed4;
 
 
+
+
+    public bool gadgetRightUsed;
+    public bool gadgetLeftUsed;
+    public bool gadgetBackUsed;
 
     public event Action OnExitUIPressed;
     private void Awake()
@@ -47,7 +53,7 @@ public class PlayerInputHandler : MonoBehaviour
 
         controls.Movement.Sprint.started += OnSprintStarted;
         controls.Movement.Sprint.canceled += OnSprintCanceled;
-
+        controls.Movement.Dodge.performed += OnDodgePerformed;
 
 
         controls.Other.Enable();
@@ -76,6 +82,14 @@ public class PlayerInputHandler : MonoBehaviour
         controls.UI.Enable();
         controls.UI.ExitUIWindow.performed += OnExitUIWindowPerformed;
 
+
+        controls.Gadget.Enable();
+        controls.Gadget.GadgetRight.performed += OnGadgetRightUsedPerformed;
+        controls.Gadget.GadgetRight.canceled += OnGadgetRightUsedCanceled;
+        controls.Gadget.GadgetLeft.performed += OnGadgetLeftUsedPerformed;
+        controls.Gadget.GadgetLeft.canceled += OnGadgetLeftUsedCanceled;
+        controls.Gadget.GadgetBack.performed += OnGadgetBackUsedPerformed;
+        controls.Gadget.GadgetBack.canceled += OnGadgetBackUsedCanceled;
 
     }
     
@@ -119,6 +133,13 @@ public class PlayerInputHandler : MonoBehaviour
         
         controls.UI.ExitUIWindow.performed -= OnExitUIWindowPerformed;
         controls.UI.Disable();
+        controls.Gadget.GadgetBack.performed -= OnGadgetBackUsedPerformed;
+        controls.Gadget.GadgetBack.canceled -= OnGadgetBackUsedCanceled;
+        controls.Gadget.GadgetRight.performed -= OnGadgetRightUsedPerformed;
+        controls.Gadget.GadgetRight.canceled -= OnGadgetRightUsedCanceled;
+        controls.Gadget.GadgetLeft.performed -= OnGadgetLeftUsedPerformed;
+        controls.Gadget.GadgetLeft.canceled -= OnGadgetLeftUsedCanceled;
+        controls.Gadget.Disable();
     }
 
     
@@ -156,8 +177,10 @@ public class PlayerInputHandler : MonoBehaviour
             jumpPressed = false;
             jumpHeld = false;
             sprintHeld = false;
+            dodgePressed = false;
             interacted = false;
             gunShooting = false;
+
 
             pressed1 = false;
             pressed2 = false;
@@ -187,6 +210,19 @@ public class PlayerInputHandler : MonoBehaviour
     {
         sprintHeld = false;
     }
+
+    private void OnDodgePerformed(InputAction.CallbackContext context)
+    {
+        dodgePressed= true;
+    }
+    public void ConsumeDodge()
+    {
+        dodgePressed = false;
+    }
+
+
+
+
 
 
     private void OnInteractPerformed(InputAction.CallbackContext context)
@@ -263,4 +299,43 @@ public class PlayerInputHandler : MonoBehaviour
     }
 
 
+
+    private void OnGadgetRightUsedPerformed(InputAction.CallbackContext context)
+    {
+        gadgetRightUsed = true;
+    }
+    private void OnGadgetRightUsedCanceled(InputAction.CallbackContext context)
+    {
+        gadgetRightUsed = false;
+    }
+
+    private void OnGadgetLeftUsedPerformed(InputAction.CallbackContext context)
+    {
+        gadgetLeftUsed = true;
+    }
+    private void OnGadgetLeftUsedCanceled(InputAction.CallbackContext context)
+    {
+        gadgetLeftUsed = false;
+    }
+
+    private void OnGadgetBackUsedPerformed(InputAction.CallbackContext context)
+    {
+        gadgetBackUsed = true;
+    }
+    private void OnGadgetBackUsedCanceled(InputAction.CallbackContext context)
+    {
+        gadgetBackUsed = false;
+    }
+    public void ConsumeGadgetRight()
+    {
+        gadgetRightUsed=false;
+    }
+    public void ConsumeGadgetLeft()
+    {
+        gadgetLeftUsed = false;
+    }
+    public void ConsumeGadgetBack()
+    {
+        gadgetBackUsed = false;
+    }
 }

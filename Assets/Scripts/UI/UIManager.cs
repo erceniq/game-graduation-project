@@ -51,12 +51,19 @@ public class UIManager : MonoBehaviour
 
     private void OnEnable()
     {
-        inputHandler.OnExitUIPressed += CloseUpmostWindow;
+        Instance = this;
+        if (inputHandler != null)
+        {
+            inputHandler.OnExitUIPressed += CloseUpmostWindow;
+        }
     }
 
     private void OnDisable()
     {
-        inputHandler.OnExitUIPressed -= CloseUpmostWindow;
+        if (inputHandler != null)
+        {
+            inputHandler.OnExitUIPressed -= CloseUpmostWindow;
+        }
     }
     public void OpenWindow(GameObject panel)
     {
@@ -74,13 +81,34 @@ public class UIManager : MonoBehaviour
     {
         if (openWindows.Count > 0)
         {
-            GameObject sonPencere = openWindows.Pop();
-            sonPencere.SetActive(false);
+            GameObject upmostWindow = openWindows.Pop();
+            upmostWindow.SetActive(false);
 
             if (openWindows.Count == 0)
             {
                 currentGameState = GameState.Play;
             }
+        }
+    }
+    public void CloseWindow(GameObject panel)
+    {
+        if (panel == null || !panel.activeSelf) return;
+        panel.SetActive(false);
+        if (openWindows.Count > 0 && openWindows.Peek() == panel)
+        {
+            openWindows.Pop();
+        }
+        else if (openWindows.Contains(panel))
+        {
+            var temporaryList = new List<GameObject>(openWindows);
+            temporaryList.Remove(panel);
+            temporaryList.Reverse();
+            openWindows = new Stack<GameObject>(temporaryList);
+        }
+
+        if (openWindows.Count == 0)
+        {
+            currentGameState = GameState.Play;
         }
     }
 
