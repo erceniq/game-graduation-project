@@ -1,5 +1,4 @@
 using TMPro;
-using UnityEditor;
 using UnityEngine;
 public enum EnergyLevel
 {
@@ -128,7 +127,7 @@ public class PlayerEnergy : MonoBehaviour
         if (energyText != null)
         {
             energyText.text = $"Energy: {currentEnergy:F1} / {maxEnergy}";
-            // Deðerin 0 ile 1 arasýnda olduðunu varsayarsak (örneðin 0.5f)
+            // Deï¿½erin 0 ile 1 arasï¿½nda olduï¿½unu varsayarsak (ï¿½rneï¿½in 0.5f)
             if (ENBar != null)
             {
                 float fillAmount = Mathf.InverseLerp(0, maxEnergy, currentEnergy);

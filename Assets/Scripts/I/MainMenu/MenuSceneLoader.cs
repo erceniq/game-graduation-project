@@ -8,7 +8,7 @@ namespace HUMAN.UI
     {
         [Header("Target Scene")]
         [Tooltip("Play butonuna basıldığında yüklenecek ana oynanabilir sahne")]
-        [SerializeField] private string gameSceneName = "Prototype1Level Real";
+        [SerializeField] private string gameSceneName = "EnemiesProtoype";
 
         [Tooltip("Geçiş sırasında Time.timeScale ve fixedDeltaTime otomatik olarak 1'e eşitlensin mi?")]
         [SerializeField] private bool resetTimeScale = true;

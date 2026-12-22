@@ -1,6 +1,5 @@
 using Unity.Cinemachine;
 using Unity.VisualScripting;
-using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -217,7 +216,7 @@ public class PlayerMovement : MonoBehaviour
                     reachedMaxCharge = jumpPower >= jumpPowerMax;
                     if (jumpTimerGoing && !inputHandler.jumpHeld && jumpPower < 0.001f)
                     {
-                        //input buffer için
+                        //input buffer iï¿½in
 
                         playerAnimator.CrossFade("Jump", 0, 0);
                         inputHandler.ConsumeJumpPress();

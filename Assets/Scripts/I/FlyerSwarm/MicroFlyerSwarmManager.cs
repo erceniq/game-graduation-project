@@ -229,6 +229,11 @@ namespace HUMAN.FlyerSwarm
                     combinedMesh.name = "MicroFlyerCombinedMesh";
                     combinedMesh.CombineMeshes(combines.ToArray(), true, true);
                     combinedMesh.RecalculateBounds();
+                    if (combinedMesh.vertexCount == 0)
+                    {
+                        Destroy(combinedMesh);
+                        combinedMesh = combines[0].mesh;
+                    }
                 }
 
                 if (foundMat != null)
