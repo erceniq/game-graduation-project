@@ -100,6 +100,7 @@ namespace HUMAN.FlyerSwarm
         private readonly Dictionary<int, float3> trackedBulletLastPos = new Dictionary<int, float3>(16);
         private readonly List<int> staleBulletKeys = new List<int>(16);
         private readonly List<MicroFlyerHitProxy> hitProxies = new List<MicroFlyerHitProxy>(8);
+        private readonly List<Transform> visualDrones = new List<Transform>(32);
         private PlayerGun cachedPlayerGun;
         private PlayerInputHandler cachedPlayerInput;
 
@@ -313,6 +314,7 @@ namespace HUMAN.FlyerSwarm
             activeAliveCount = allocatedCount;
             poppedCount = 0;
             averageCenter = spawnBase;
+            BuildVisualPool();
             useBufferA = true;
             isAllocated = true;
         }
@@ -967,8 +969,79 @@ namespace HUMAN.FlyerSwarm
             }
         }
 
+        private void BuildVisualPool()
+        {
+            DisposeVisualPool();
+            if (allocatedCount > 64) return;
+
+            for (int i = 0; i < allocatedCount; i++)
+            {
+                GameObject vis;
+                if (microFlyerPrefab != null)
+                {
+                    vis = Instantiate(microFlyerPrefab, transform);
+                    vis.name = "MicroFlyerVisual_" + i;
+                    Collider[] cols = vis.GetComponentsInChildren<Collider>(true);
+                    for (int c = 0; c < cols.Length; c++)
+                    {
+                        Destroy(cols[c]);
+                    }
+                    Rigidbody[] rbs = vis.GetComponentsInChildren<Rigidbody>(true);
+                    for (int r = 0; r < rbs.Length; r++)
+                    {
+                        Destroy(rbs[r]);
+                    }
+                }
+                else
+                {
+                    vis = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                    vis.name = "MicroFlyerVisual_" + i;
+                    vis.transform.SetParent(transform, false);
+                    Collider col = vis.GetComponent<Collider>();
+                    if (col != null) Destroy(col);
+                    MeshRenderer mr = vis.GetComponent<MeshRenderer>();
+                    if (mr != null && instancedMaterial != null) mr.sharedMaterial = instancedMaterial;
+                }
+                vis.transform.localScale = Vector3.one * boidsConfig.droneScale;
+                visualDrones.Add(vis.transform);
+            }
+        }
+
+        private void DisposeVisualPool()
+        {
+            for (int i = 0; i < visualDrones.Count; i++)
+            {
+                if (visualDrones[i] != null)
+                {
+                    Destroy(visualDrones[i].gameObject);
+                }
+            }
+            visualDrones.Clear();
+        }
+
         private void RenderInstancedSwarm()
         {
+            if (visualDrones.Count == allocatedCount && allocatedCount > 0)
+            {
+                for (int i = 0; i < allocatedCount; i++)
+                {
+                    Transform vt = visualDrones[i];
+                    if (vt == null) continue;
+                    bool alive = aliveFlags[i] != 0;
+                    if (vt.gameObject.activeSelf != alive)
+                    {
+                        vt.gameObject.SetActive(alive);
+                    }
+                    if (!alive) continue;
+
+                    Matrix4x4 m = instanceMatrices[i];
+                    vt.position = new Vector3(m.m03, m.m13, m.m23);
+                    vt.rotation = m.rotation;
+                    vt.localScale = Vector3.one * boidsConfig.droneScale;
+                }
+                return;
+            }
+
             if (combinedMesh == null || instancedMaterial == null) return;
 
             int offset = 0;
