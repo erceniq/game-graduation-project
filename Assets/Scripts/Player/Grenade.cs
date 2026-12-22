@@ -8,6 +8,7 @@ public class Grenade : MonoBehaviour
     public float damageMultiplier = 5f;
     public float explosionTimer = 2f;
     public float prefabDeathTimer = 2f;
+    Transform bomb;
     Rigidbody rb;
 
 
@@ -15,6 +16,7 @@ public class Grenade : MonoBehaviour
     {
         explosionTimer += Time.time;
         rb = GetComponent<Rigidbody>();
+        bomb= transform.GetChild(0);
     }
 
     private void Update()
@@ -23,6 +25,8 @@ public class Grenade : MonoBehaviour
         {
             Explosion();
         }
+        Vector3 direction = rb.linearVelocity.normalized;
+        bomb.rotation= Quaternion.LookRotation(direction, Vector3.up);
     }
     public void Shoot(Vector3 direction )
     {
@@ -50,5 +54,6 @@ public class Grenade : MonoBehaviour
 
         }
         exploded = true;
+        Destroy(gameObject, 1f);
     }
 }

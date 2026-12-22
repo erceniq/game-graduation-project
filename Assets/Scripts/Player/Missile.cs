@@ -10,11 +10,14 @@ public class Missile : MonoBehaviour
     public float frequency = 1f;
     public float offsetMultiplier = 1f;
     public float timerSeconds;
+    public float missileDamage = 10f;
     float timer=0f;
     ParticleSystem explosionEffect;
     Rigidbody rb;
+    Collider colliderMissile;
     private void Start()
     {
+        colliderMissile=GetComponentInChildren<Collider>();
         rb = GetComponent<Rigidbody>();
     }
     private void Update()
@@ -27,7 +30,7 @@ public class Missile : MonoBehaviour
 
     private void DeleteRemains()
     {
-        throw new NotImplementedException();
+        Destroy(gameObject);
     }
 
     private void FixedUpdate()
@@ -48,7 +51,7 @@ public class Missile : MonoBehaviour
             var rotation = Quaternion.LookRotation(finalDirection);
             Quaternion rotation2 = Quaternion.RotateTowards(rb.rotation, rotation, rotationSpeed * Time.fixedDeltaTime);
             Vector3 finalRotation = rotation2.eulerAngles;
-            rb.MoveRotation(Quaternion.Euler(0f, finalRotation.y, 0f ));
+            rb.MoveRotation(Quaternion.Euler(finalRotation ));
         }
         /*
         Vector3 forward = rb.rotation * Vector3.forward;
@@ -70,9 +73,11 @@ public class Missile : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         rb.isKinematic = true;
-        //damage
+        TryGetComponent<EnemyHealth>(out EnemyHealth enemy);
+        if (enemy != null) enemy.DamageEnemy(missileDamage);
         
         MeshRenderer meshRenderer = GetComponentInChildren<MeshRenderer>();
         meshRenderer.enabled = false;
+        colliderMissile.enabled = false;
     }
 }

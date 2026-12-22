@@ -55,6 +55,6 @@ Material:
     - _QueueOffset: 0
     - _sphereRadius: 0
     m_Colors:
-    - _sphereCenter: {r: 1.658203, g: 1.18, b: 0, a: 0}
+    - _sphereCenter: {r: -0.77792937, g: 2.1400058, b: -0.10630689, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
