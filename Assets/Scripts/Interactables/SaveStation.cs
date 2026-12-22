@@ -8,7 +8,7 @@ public class SaveStation : MonoBehaviour, IInteractable
     public PlayerEnergy playerEnergy;
     [SerializeField] PlayerMovement playerMovement;
     [SerializeField] PlayerInputHandler inputHandler;
-    [SerializeField] GameObject UIPanel;
+    [SerializeField] GameObject upgradePanel, controlPanel;
 
     public void Interact()
     {
@@ -31,7 +31,7 @@ public class SaveStation : MonoBehaviour, IInteractable
         };
 
         SaveSystem.Save(data);
-        UIManager.Instance.OpenWindow(UIPanel);
+        UIManager.Instance.OpenWindow(controlPanel);
 
     }
 
