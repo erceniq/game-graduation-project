@@ -1,0 +1,296 @@
+fileFormatVersion: 2
+guid: 11f771c3c8bb18043a29410748217460
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Bottom
+    second: {fileID: 2100000, guid: d52de6ec8fef0fd4e8a6e216b8854153, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side
+    second: {fileID: 2100000, guid: 8460926f799b9e442ac20d017c644d30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_2
+    second: {fileID: 2100000, guid: 96e3ebe362c7c2b4cbb3f901e51bc62f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_3
+    second: {fileID: 2100000, guid: 0be072dcea40e8e47beac2807cbe8cad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Top
+    second: {fileID: 2100000, guid: 7c83d0f813d6c4b479c927f019fb16ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_Boxes
+    second: {fileID: 2100000, guid: 5f1bf41550043c04ab7ecb8cb35aade4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_BoxesDark
+    second: {fileID: 2100000, guid: 652cb7cfe1b9d4045a178bcc7a5b542d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_BoxesLight
+    second: {fileID: 2100000, guid: 78e1d8ab3ffbb12469609790c77c63bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_Braces
+    second: {fileID: 2100000, guid: f12a19e749d6ff64b9f76c557b6baff5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_BracesDark
+    second: {fileID: 2100000, guid: 9c703dbee33a049488ea609624c7b930, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_DecalsBlack
+    second: {fileID: 2100000, guid: bba3dd78373752d4dab4c7aac9536983, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_DecalsWhite
+    second: {fileID: 2100000, guid: 615869c01427e04419a9a2aedc3315ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_DecalsYellow
+    second: {fileID: 2100000, guid: 143477e417c8dc44493bd695d5b43fff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_Lip
+    second: {fileID: 2100000, guid: ac25a02caa43c7141b86377aec9e7729, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_Pillar
+    second: {fileID: 2100000, guid: 575bd821d85979641afcbb3ce24a27ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_Pipes
+    second: {fileID: 2100000, guid: 9649cb2f81b66ac448e6aa0cf5638683, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_PipesDark
+    second: {fileID: 2100000, guid: 4fd3688826d982d45aaff19fc63f9396, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_Rail
+    second: {fileID: 2100000, guid: cfffb5013a9dc4e46aed924141b4bc16, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_Ribs
+    second: {fileID: 2100000, guid: 371d91187dd06df44b524c7b2d8a5b92, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_Strip
+    second: {fileID: 2100000, guid: 536018aceb540bd469cb7b9db22c5f09, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_Vents
+    second: {fileID: 2100000, guid: a21ee6290b0d3a54f9b9888b6bd5534f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: SciFi_VentsDark
+    second: {fileID: 2100000, guid: f323b956936679948888534bf3d15fb0, type: 2}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Bottom_color
+    second: {fileID: 2800000, guid: d0ba717df4b670f488aac35f6da17f1a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Bottom_emission
+    second: {fileID: 2800000, guid: 3e3a91658675f684496389e7f4672c04, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Bottom_normal
+    second: {fileID: 2800000, guid: 09d5b1786de5ba341bb59276fa2fbb14, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_2_color
+    second: {fileID: 2800000, guid: 5136acfe3016eb74ca59cee59bfb5338, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_2_emission
+    second: {fileID: 2800000, guid: 8cbda89a3dab26f46b302bbb097f0d01, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_2_normal
+    second: {fileID: 2800000, guid: 9cfb859809ba78345a08f8ee0d122b9c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_3_color
+    second: {fileID: 2800000, guid: f6b1c6d1315b6e74abef5ddaa2420590, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_3_emission
+    second: {fileID: 2800000, guid: 01a03ac8e7b9d7f4d8ff18e214b08391, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_3_normal
+    second: {fileID: 2800000, guid: f9e0ff1651238004cb9b4c5a45396223, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_color
+    second: {fileID: 2800000, guid: 5eb7e92fa2a1cbe43ace1eef0c81506b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_emission
+    second: {fileID: 2800000, guid: 25882105da7c0e54a979bd0497020510, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Side_normal
+    second: {fileID: 2800000, guid: 7b8347ff98b1ea44499e704de4e42a99, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Top_color
+    second: {fileID: 2800000, guid: 84a8dc661ccaa1749b5b8a71e6b1e1ae, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Top_emission
+    second: {fileID: 2800000, guid: e1131b6d46dad9b41b62b8176cd14631, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: SciFiSkin_Top_normal
+    second: {fileID: 2800000, guid: 2fee6801d4c09094aa8e8c861ccb81c9, type: 3}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
