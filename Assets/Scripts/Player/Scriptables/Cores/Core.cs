@@ -40,6 +40,11 @@ public class Core : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHand
     private void Awake()
     {
         coreRect = GetComponent<RectTransform>();
+    }
+
+    public void Initialize(CoresBaseData data)
+    {
+        coreData = data;
         UpdateVisual();
     }
 
@@ -72,6 +77,7 @@ public class Core : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHand
         if (point_converted)
         {
             coreRect.anchoredPosition = pointer_Local_Position - drag_Pointer_Offset;
+            //coreRect.anchoredPosition = new Vector2(pointer_Local_Position.x, pointer_Local_Position.y);
         }
 
         bool overGrid = coreGrid.GetGridPosition(eventData.position, eventData.pressEventCamera, out int pointer_Cell_X, out int pointer_Cell_Y);
@@ -85,13 +91,13 @@ public class Core : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHand
         {
             hoveredGrid_x = -1;
             hoveredGrid_y = -1;
-            coreGrid.HidePlacementPreview();
+            coreGrid.EndCoreDrag();
         }
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (coreGrid == null || coreRect) return;
+        if (coreGrid == null || coreRect == null) return;
         previousGrid_x = grid_x;
         previousGrid_y = grid_y;
         RectTransform coreParent = coreRect.parent as RectTransform;
@@ -115,6 +121,7 @@ public class Core : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHand
             grabbedCell_X = Mathf.Clamp(grabbedCell_X, 0, Grid_Width -1);
             grabbedCell_Y = Mathf.Clamp(grabbedCell_Y, 0, Grid_Height -1); ;
         }
+        coreGrid.BeginCoreDrag(this);
         coreGrid.RemoveCore(this);
 
         transform.SetAsLastSibling();
@@ -137,7 +144,7 @@ public class Core : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHand
             coreGrid.PlaceCore(this, previousGrid_x, previousGrid_y);
         }
 
-        coreGrid.HidePlacementPreview();
+        coreGrid.EndCoreDrag();
 
         hoveredGrid_x = -1;
         hoveredGrid_y = -1;

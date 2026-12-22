@@ -1,4 +1,6 @@
+using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -17,13 +19,15 @@ public class CoreGrid : MonoBehaviour , IPointerMoveHandler, IPointerExitHandler
 
     [SerializeField] private GameObject gridCellPrefab;
 
-    [Header("Test")]
-    [SerializeField] private Core testCorePrafab;
+    [Header("Cores")]
+    [SerializeField] private Core CorePrafab;
+    [SerializeField] private List<StartingCore> startingCores = new List<StartingCore>();
 
 
     [Header("Placement Preview")]
     [SerializeField] private Color validPlacementColor = new Color(0f, 1f, 0f, 0.3f);
     [SerializeField] private Color invalidPlacementColor = new Color(1f, 0f, 0f, 0.3f);
+    [SerializeField] private Color hoverColor = new Color(0.5f, 0.5f, 1f, 0.25f);
 
     private Image HoverHighlightImage;
 
@@ -33,10 +37,15 @@ public class CoreGrid : MonoBehaviour , IPointerMoveHandler, IPointerExitHandler
 
     private Core[,] coreBase;
 
+    private GameObject[,] grid_Cell_Objects;
+    
+    private Core draggedCore;
+
     private void Awake()
     {
         gridRect = GetComponent<RectTransform>();
         coreBase = new Core[gridWidth, gridHeight];
+        grid_Cell_Objects = new GameObject[gridWidth, gridHeight];
         GenerateGrid();
 
         if (hoverHighlight != null)
@@ -48,9 +57,25 @@ public class CoreGrid : MonoBehaviour , IPointerMoveHandler, IPointerExitHandler
 
     private void Start()
     {
-        if (testCorePrafab == null) return;
-        Core testCore = Instantiate(testCorePrafab, CoreLayer);
-        PlaceCore(testCore, 2, 2);
+        SpawnStartingCores();
+    }
+
+    private void SpawnStartingCores()
+    {
+        if (CorePrafab == null) return;
+        foreach (StartingCore startingCore in startingCores)
+        {
+            if (startingCore.Core_Data == null) continue;
+            Core core = Instantiate(CorePrafab, CoreLayer);
+            core.Initialize(startingCore.Core_Data);
+            Vector2Int gridPosition = startingCore.Grid_Position;
+
+            bool placed = PlaceCore(core, gridPosition.x, gridPosition.y);
+            if (!placed)
+            {
+                Destroy(core.gameObject);
+            }
+        }
     }
 
     private void GenerateGrid()
@@ -60,32 +85,26 @@ public class CoreGrid : MonoBehaviour , IPointerMoveHandler, IPointerExitHandler
 
         for (int i = 0; i < totalCells; i++)
         {
-            Instantiate(gridCellPrefab, gridVisual, false);
+            GameObject gridCell = Instantiate(gridCellPrefab, gridVisual, false);
+            int cell_X = i % gridWidth;
+            int cell_Y = i / gridWidth;
+            grid_Cell_Objects[cell_X, cell_Y] = gridCell;
         }
     }
 
     private void UpdateHoverHighlight(float cellWidth, float cellHeight)
     {
         if (hoverHighlight  == null) return;
-        if(testCorePrafab == null)
-        {
-            hoverHighlight.gameObject.SetActive(false);
-            return;
-        }
-
-        int coreWidth = testCorePrafab.Grid_Width;
-        int coreHeight = testCorePrafab.Grid_Height;
-
-        bool canPlace = CanPlaceCore(testCorePrafab, hoveredCell_x, hoveredCell_y);
+        if (draggedCore != null) return;
 
         hoverHighlight.gameObject.SetActive(true);
 
-        hoverHighlight.sizeDelta = new Vector2(cellWidth * coreWidth, cellHeight * coreHeight);
+        hoverHighlight.sizeDelta = new Vector2(cellWidth, cellHeight);
         hoverHighlight.anchoredPosition = new Vector2(hoveredCell_x * cellWidth, -hoveredCell_y * cellHeight);
 
         if (HoverHighlightImage  != null)
         {
-            HoverHighlightImage.color = canPlace ? validPlacementColor : invalidPlacementColor;
+            HoverHighlightImage.color = hoverColor;
         }
     }
 
@@ -115,6 +134,15 @@ public class CoreGrid : MonoBehaviour , IPointerMoveHandler, IPointerExitHandler
         UpdateHoverHighlight(cellWidth, cellHeight);
     }
 
+    private void SetCellVisible(int cell_X, int cell_Y, bool visible)
+    {
+        if (grid_Cell_Objects == null) return;
+        if (cell_X < 0 || cell_X >= gridWidth || cell_Y < 0 || cell_Y >= gridHeight) return;
+
+        GameObject gridCell = grid_Cell_Objects[cell_X, cell_Y];
+        if (gridCell != null) gridCell.GetComponent<Image>().enabled = visible;
+    }
+
     private bool IsInsideGrid(int start_x, int start_y, int coreWidth, int coreHeight)
     {
         if(start_x < 0 || start_y < 0) return false;
@@ -134,7 +162,7 @@ public class CoreGrid : MonoBehaviour , IPointerMoveHandler, IPointerExitHandler
         {
             for (int y = 0; y < core_Height; y++)
             {
-                Core occupyingCore = coreBase[start_x, start_y];
+                Core occupyingCore = coreBase[start_x + x, start_y + y];
                 if (occupyingCore != null && occupyingCore != core) return false;
             }
         }
@@ -149,7 +177,12 @@ public class CoreGrid : MonoBehaviour , IPointerMoveHandler, IPointerExitHandler
         {
             for (int y = 0;y < core.Grid_Height; y++)
             {
-                coreBase[start_x + x, start_y + y] = core;
+                int cell_X = start_x + x;
+                int cell_Y = start_y + y;
+
+                coreBase[cell_X, cell_Y] = core;
+
+                SetCellVisible(cell_X, cell_Y, false);
             }
         }
 
@@ -201,6 +234,8 @@ public class CoreGrid : MonoBehaviour , IPointerMoveHandler, IPointerExitHandler
                 if (coreBase[x, y] == core) 
                 {
                     coreBase[x, y] = null;
+
+                    SetCellVisible(x, y, true);
                 }
             }
         }
@@ -240,8 +275,32 @@ public class CoreGrid : MonoBehaviour , IPointerMoveHandler, IPointerExitHandler
         }
     }
 
-    public void HidePlacementPreview()
+
+
+    public void BeginCoreDrag(Core core)
     {
-        if (HoverHighlightImage != null) { hoverHighlight.gameObject.SetActive(false); }
+        draggedCore = core;
+        if (hoverHighlight != null)
+        {
+            hoverHighlight.gameObject.SetActive(false);
+        }
     }
+    public void EndCoreDrag()
+    {
+        draggedCore = null;
+        if (hoverHighlight != null)
+        {
+            hoverHighlight.gameObject.SetActive(false);
+        }
+    }
+}
+
+[Serializable]
+public class StartingCore
+{
+    [SerializeField] private CoresBaseData coreData;
+    [SerializeField] private Vector2Int gridPosition;
+
+    public CoresBaseData Core_Data => coreData;
+    public Vector2Int Grid_Position => gridPosition;
 }

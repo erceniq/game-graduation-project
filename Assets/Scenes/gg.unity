@@ -1863,7 +1863,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &781320219
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4772,9 +4772,17 @@ MonoBehaviour:
   hoverHighlight: {fileID: 116414485}
   CoreLayer: {fileID: 2028647596}
   gridCellPrefab: {fileID: 5176368182556526, guid: de6ce5f41ff37d64eb58c1ae441724dd, type: 3}
-  testCorePrafab: {fileID: 5481309888384146184, guid: 95d9a38278adf8246a14ef5a044dbdf0, type: 3}
+  CorePrafab: {fileID: 5481309888384146184, guid: 95d9a38278adf8246a14ef5a044dbdf0, type: 3}
+  startingCores:
+  - coreData: {fileID: 11400000, guid: e5d21cd9a1351ec4ca03f7fe5a65fdf1, type: 2}
+    gridPosition: {x: 1, y: 3}
+  - coreData: {fileID: 11400000, guid: e6f5ad5d973cdd142820b4cd039deddd, type: 2}
+    gridPosition: {x: 4, y: 4}
+  - coreData: {fileID: 11400000, guid: e5d21cd9a1351ec4ca03f7fe5a65fdf1, type: 2}
+    gridPosition: {x: 8, y: 3}
   validPlacementColor: {r: 0, g: 1, b: 0, a: 0.3}
   invalidPlacementColor: {r: 1, g: 0, b: 0, a: 0.3}
+  hoverColor: {r: 0.5, g: 0.5, b: 1, a: 0.25}
 --- !u!114 &1912336807
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6800,10 +6808,10 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2336084269889938660, guid: 002650789c682794b8deee68e32c93c6, type: 3}
-  - {fileID: 3869110114016364122, guid: 002650789c682794b8deee68e32c93c6, type: 3}
+  - {fileID: 2100000, guid: 5bf43c6d7773e3f4c9a6557f55b19cb6, type: 2}
+  - {fileID: 2100000, guid: 294a6ab6e40fc70478a775b045c30012, type: 2}
   - {fileID: 1237133943386492296, guid: 002650789c682794b8deee68e32c93c6, type: 3}
-  - {fileID: -8188067667456366486, guid: 002650789c682794b8deee68e32c93c6, type: 3}
+  - {fileID: 2100000, guid: 294a6ab6e40fc70478a775b045c30012, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9140,7 +9148,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2336084269889938660, guid: 002650789c682794b8deee68e32c93c6, type: 3}
+  - {fileID: 2100000, guid: 5bf43c6d7773e3f4c9a6557f55b19cb6, type: 2}
   - {fileID: 3869110114016364122, guid: 002650789c682794b8deee68e32c93c6, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -9864,7 +9872,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2336084269889938660, guid: 002650789c682794b8deee68e32c93c6, type: 3}
+  - {fileID: 2100000, guid: 5bf43c6d7773e3f4c9a6557f55b19cb6, type: 2}
   - {fileID: 3869110114016364122, guid: 002650789c682794b8deee68e32c93c6, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -10741,9 +10749,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -2784469648216696860, guid: 002650789c682794b8deee68e32c93c6, type: 3}
+  - {fileID: 2100000, guid: f2a2a1a6f8128f2458f0b59a4ba92b77, type: 2}
   - {fileID: 1237133943386492296, guid: 002650789c682794b8deee68e32c93c6, type: 3}
-  - {fileID: 3869110114016364122, guid: 002650789c682794b8deee68e32c93c6, type: 3}
+  - {fileID: 2100000, guid: 5bfc9fe39db6ecc4dac7830ff2a2aef8, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20160,8 +20168,8 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1237133943386492296, guid: 002650789c682794b8deee68e32c93c6, type: 3}
-  - {fileID: -2784469648216696860, guid: 002650789c682794b8deee68e32c93c6, type: 3}
+  - {fileID: 2100000, guid: 5bf43c6d7773e3f4c9a6557f55b19cb6, type: 2}
+  - {fileID: 2100000, guid: f2a2a1a6f8128f2458f0b59a4ba92b77, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

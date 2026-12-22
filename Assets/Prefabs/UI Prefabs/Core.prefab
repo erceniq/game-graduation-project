@@ -90,3 +90,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Core
   coreData: {fileID: 11400000, guid: e6f5ad5d973cdd142820b4cd039deddd, type: 2}
   coreImage: {fileID: 7611901198643396224}
+  coreGrid: {fileID: 0}
