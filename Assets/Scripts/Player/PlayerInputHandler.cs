@@ -19,12 +19,8 @@ public class PlayerInputHandler : MonoBehaviour
 
     public bool interacted;
 
-    //gun (Ranged Attack: RMB)
+    //gun
     public bool gunShooting;
-
-    //combat (Melee Attack: LMB, Parry/Block: MMB)
-    public bool meleePressed { get; private set; }
-    public bool parryPressed { get; private set; }
     //demo
     public bool pressed1;
     public bool pressed2;
@@ -63,10 +59,6 @@ public class PlayerInputHandler : MonoBehaviour
         controls.Guns.Enable();
         controls.Guns.Shoot.started += OnGunShotStarted;
         controls.Guns.Shoot.canceled += OnGunShotCanceled;
-
-        controls.Combat.Enable();
-        controls.Combat.MeleeAttack.started += OnMeleeAttackStarted;
-        controls.Combat.Parry.started += OnParryStarted;
 
         //demo
         controls.Guns._1.performed += On1Performed;
@@ -119,10 +111,6 @@ public class PlayerInputHandler : MonoBehaviour
         controls.Guns._4.canceled -= On4Canceled;
         controls.Guns.Disable();
 
-        controls.Combat.MeleeAttack.started -= OnMeleeAttackStarted;
-        controls.Combat.Parry.started -= OnParryStarted;
-        controls.Combat.Disable();
-
 
 
 
@@ -156,14 +144,12 @@ public class PlayerInputHandler : MonoBehaviour
             controls.Movement.Enable();
             controls.Other.Enable();
             controls.Guns.Enable();
-            controls.Combat.Enable();
         }
         else
         {
             controls.Movement.Disable();
             controls.Other.Disable();
             controls.Guns.Disable();
-            controls.Combat.Disable();
 
 
             moveInput = Vector2.zero;
@@ -172,8 +158,6 @@ public class PlayerInputHandler : MonoBehaviour
             sprintHeld = false;
             interacted = false;
             gunShooting = false;
-            meleePressed = false;
-            parryPressed = false;
 
             pressed1 = false;
             pressed2 = false;
@@ -226,20 +210,6 @@ public class PlayerInputHandler : MonoBehaviour
     {
         gunShooting = false;
     }
-
-    private void OnMeleeAttackStarted(InputAction.CallbackContext context)
-    {
-        meleePressed = true;
-    }
-
-    public void ConsumeMeleePress() => meleePressed = false;
-
-    private void OnParryStarted(InputAction.CallbackContext context)
-    {
-        parryPressed = true;
-    }
-
-    public void ConsumeParryPress() => parryPressed = false;
 
 
 

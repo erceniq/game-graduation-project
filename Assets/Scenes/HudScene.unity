@@ -366,6 +366,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUMAN.Combat.RealPlayerCombatAdapter
   maxHealth: 100
+  hpBar3D: {fileID: 0}
+  enableMeleeAttack: 0
   meleeDamage: 25
   meleePoiseDamage: 25
   meleeRange: 1.65
@@ -466,7 +468,6 @@ GameObject:
   - component: {fileID: 213063228}
   - component: {fileID: 213063227}
   - component: {fileID: 213063226}
-  - component: {fileID: 213063229}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -548,27 +549,6 @@ Transform:
   - {fileID: 876270165}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
---- !u!114 &213063229
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 213063225}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: df46dcaf3a95d374a93e8f3c48ed8a21, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HUMAN.Enemy.Testing.PlayerCombatTestBridge
-  attackDamage: 25
-  poiseDamage: 25
-  attackRange: 1.6
-  attackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  parryWindowDuration: 0.35
-  parryTotalDuration: 0.65
-  maxHealth: 100
 --- !u!1 &242956458
 GameObject:
   m_ObjectHideFlags: 0
@@ -1179,7 +1159,6 @@ GameObject:
   m_Component:
   - component: {fileID: 575900483}
   - component: {fileID: 575900484}
-  - component: {fileID: 575900485}
   m_Layer: 5
   m_Name: Hud
   m_TagString: Untagged
@@ -1276,25 +1255,6 @@ MonoBehaviour:
   emptySlotColor: {r: 0.18, g: 0.22, b: 0.26, a: 0.4}
   disableAllRaycasts: 1
   currentCurrency: 0
---- !u!114 &575900485
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 575900482}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0aa7d8b0acb7ee446b70e9f48b53fb69, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HUDTester
-  test: 0
-  healthDecreaseAmount: 20
-  healthIncreaseAmount: 20
-  maxMagazineAmmo: 15
-  currentAmmo: 15
-  totalAmmo: 60
-  logToConsole: 0
 --- !u!1 &577221507
 GameObject:
   m_ObjectHideFlags: 0

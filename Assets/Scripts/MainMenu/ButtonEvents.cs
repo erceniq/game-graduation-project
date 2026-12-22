@@ -28,8 +28,6 @@ public class ButtonEvents : MonoBehaviour
 
     private void Update()
     {
-        if (visual == null) return;
-
         if (isSelected)
         {
             value = Mathf.MoveTowards(value, 1f, Time.unscaledDeltaTime / speed);
@@ -41,11 +39,11 @@ public class ButtonEvents : MonoBehaviour
 
         float easedValue = 1f - (1f - value) * (1f - value); // ease-out
 
-        if (selectedFrame != null) selectedFrame.alpha = easedValue;
-        if (defaultFrame != null) defaultFrame.alpha = 1f - easedValue;
-        if (arrows != null) arrows.alpha = easedValue;
+        selectedFrame.alpha = easedValue;
+        defaultFrame.alpha = 1f - easedValue;
+        arrows.alpha = easedValue;
         visual.anchoredPosition = new Vector2(slideDistance * easedValue, 0f); // Pos X
-        if (label != null) label.color = Color.Lerp(defaultColor, selectedColor, easedValue);
+        label.color = Color.Lerp(defaultColor, selectedColor, easedValue);
 
         if (number != null)
         {
@@ -99,33 +97,19 @@ public class ButtonEvents : MonoBehaviour
 
     public void OnHover()
     {
-        if (EventSystem.current != null && gameObject != null && gameObject.activeInHierarchy)
-        {
-            EventSystem.current.SetSelectedGameObject(gameObject);
-        }
+        EventSystem.current.SetSelectedGameObject(gameObject);
     }
 
     public void OnHoverExit()
     {
-        if (EventSystem.current != null && gameObject != null && gameObject.activeInHierarchy)
+        if (EventSystem.current.currentSelectedGameObject == gameObject)
         {
-            if (EventSystem.current.currentSelectedGameObject == gameObject)
-            {
-                EventSystem.current.SetSelectedGameObject(null);
-            }
+            EventSystem.current.SetSelectedGameObject(null);
         }
     }
 
     private void OnEnable()
     {
-        isPressed = false;
-        pressValue = 0f;
-        value = 0f;
-    }
-
-    private void OnDisable()
-    {
-        isSelected = false;
         isPressed = false;
         pressValue = 0f;
         value = 0f;
